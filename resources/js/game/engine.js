@@ -95,6 +95,7 @@ export class ShopkinsSquishyGame {
         this.squishModalContext = null;
         this.squishController = null;
 
+        this.isStaticHost = Boolean(window.__STATIC_PAGES__) || window.location.hostname.endsWith('github.io');
         this.csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
     }
 
@@ -254,17 +255,19 @@ export class ShopkinsSquishyGame {
             this.autoCashierProgress = 0;
             this.rackView = 'all';
             localStorage.removeItem(STORAGE_KEY);
-            try {
-                await fetch('/api/game/reset', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': this.csrfToken,
-                        'Accept': 'application/json',
-                    },
-                    body: JSON.stringify({ player_key: this.playerKey }),
-                });
-            } catch (_) {}
+            if (!this.isStaticHost) {
+                try {
+                    await fetch('/api/game/reset', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': this.csrfToken,
+                            'Accept': 'application/json',
+                        },
+                        body: JSON.stringify({ player_key: this.playerKey }),
+                    });
+                } catch (_) {}
+            }
             this._spawnCustomer(true);
             this.renderAll();
             this._showToast('Warung dimulai ulang dari Lapak Pinggir Jalan!', 'info');
@@ -427,17 +430,19 @@ export class ShopkinsSquishyGame {
 
     async _loadGame() {
         let loaded = null;
-        try {
-            const res = await fetch(`/api/game/load?player_key=${encodeURIComponent(this.playerKey)}`, {
-                headers: { 'Accept': 'application/json' },
-            });
-            if (res.ok) {
-                const data = await res.json();
-                if (data.found && data.state) {
-                    loaded = data.state;
+        if (!this.isStaticHost) {
+            try {
+                const res = await fetch(`/api/game/load?player_key=${encodeURIComponent(this.playerKey)}`, {
+                    headers: { 'Accept': 'application/json' },
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.found && data.state) {
+                        loaded = data.state;
+                    }
                 }
-            }
-        } catch (_) {}
+            } catch (_) {}
+        }
 
         if (!loaded) {
             try {
@@ -463,6 +468,11 @@ export class ShopkinsSquishyGame {
 
     _scheduleSave() {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
+        if (this.isStaticHost) {
+            this.saveStatus = 'Tersimpan di Browser';
+            if (this.el.saveStatus) this.el.saveStatus.textContent = this.saveStatus;
+            return;
+        }
         this.saveStatus = 'Menyimpan...';
         if (this.el.saveStatus) this.el.saveStatus.textContent = this.saveStatus;
 
