@@ -2,15 +2,16 @@ import {
     AMBIENCE_LEVELS,
     AUTO_CASHIER_LEVELS,
     GLASS_CASE_LEVELS,
+    PLAYER_LEVELS,
     RARITIES,
     RISE_TIERS,
     SCENTS,
     SHOP_LEVELS,
     SQUISHY_CATALOG,
     SQUISH_MODES,
-    SUPPLIER_TIER_LEVELS,
     evaluateMatch,
     generateCustomer,
+    getLevelInfoByXp,
     getSquishyById,
 } from './catalog';
 import { audioEngine } from './audio';
@@ -22,7 +23,7 @@ import {
 } from './icons';
 import { SquishTestController, getSquishyThumbnail } from './squishRenderer';
 
-const STORAGE_KEY = 'shopkins_squishy_state_v1';
+const STORAGE_KEY = 'shopkins_squishy_state_v2';
 const PLAYER_KEY_STORAGE = 'shopkins_squishy_player_key';
 
 function getOrCreatePlayerKey() {
@@ -38,15 +39,21 @@ function createInitialState() {
     return {
         shopName: 'Lapak Pinggir Jalan',
         coins: 125,
+        xp: 0,
         day: 1,
-        dayProgress: 28,
+        dayProgress: 0, // Starts at 09:00 -> closes & pauses at 100 (21:00)
+        dayClosed: false,
         reputation: 1.0,
         combo: 0,
+        todayStats: {
+            sold: 0,
+            earned: 0,
+            xp: 0,
+        },
         upgrades: {
             shopLevel: 1,
             glassLevel: 0,
             autoCashierLevel: 0,
-            supplierTier: 1,
             ambienceLevel: 0,
         },
         inventory: {
@@ -108,7 +115,7 @@ export class ShopkinsSquishyGame {
         this._syncShelfCapacities();
         audioEngine.setEnabled(this.state.soundEnabled);
 
-        if (this.customers.length === 0) {
+        if (this.customers.length === 0 && !this.state.dayClosed) {
             this._spawnCustomer(true);
         }
 
@@ -123,18 +130,33 @@ export class ShopkinsSquishyGame {
             startSaveSummary: document.getElementById('start-save-summary'),
             btnStartPlay: document.getElementById('btn-start-play'),
 
+            dayEndModal: document.getElementById('day-end-modal'),
+            dayEndTitle: document.getElementById('day-end-title'),
+            dayEndSold: document.getElementById('day-end-sold'),
+            dayEndCoins: document.getElementById('day-end-coins'),
+            dayEndXp: document.getElementById('day-end-xp'),
+            dayEndLevelLabel: document.getElementById('day-end-level-label'),
+            dayEndXpLabel: document.getElementById('day-end-xp-label'),
+            dayEndXpBar: document.getElementById('day-end-xp-bar'),
+            dayEndNextUnlock: document.getElementById('day-end-next-unlock'),
+            btnDayEndShop: document.getElementById('btn-day-end-shop'),
+            btnDayEndNext: document.getElementById('btn-day-end-next'),
+            btnEndDayNow: document.getElementById('btn-end-day-now'),
+
             shopStage: document.getElementById('shop-stage'),
+            playerLevelBadge: document.getElementById('hud-player-level'),
+            xpBar: document.getElementById('hud-xp-bar'),
+            xpText: document.getElementById('hud-xp-text'),
             shopNameBadge: document.getElementById('hud-shop-name'),
-            shopTierBadge: document.getElementById('hud-shop-tier'),
             coins: document.getElementById('hud-coins'),
             phoneCoins: document.getElementById('phone-coins'),
+            phoneLevelBadge: document.getElementById('phone-level-badge'),
             reputation: document.getElementById('hud-reputation'),
             comboWrap: document.getElementById('hud-combo-wrap'),
             combo: document.getElementById('hud-combo'),
             day: document.getElementById('hud-day'),
             clock: document.getElementById('hud-clock'),
             phoneClock: document.getElementById('phone-clock'),
-            soldCount: document.getElementById('hud-sold'),
             soundBtn: document.getElementById('btn-toggle-sound'),
             saveStatus: document.getElementById('hud-save-status'),
             resetBtn: document.getElementById('btn-reset-game'),
@@ -166,7 +188,6 @@ export class ShopkinsSquishyGame {
             toastLayer: document.getElementById('toast-layer'),
             floatingCoinsLayer: document.getElementById('floating-coins-layer'),
 
-            // Squish Test Studio Modal
             squishModal: document.getElementById('squish-modal'),
             squishCanvas: document.getElementById('squish-canvas'),
             squishModeBtns: document.querySelectorAll('[data-squish-mode]'),
@@ -188,13 +209,18 @@ export class ShopkinsSquishyGame {
         };
     }
 
+    _getPlayerLevelInfo() {
+        return getLevelInfoByXp(this.state.xp || 0);
+    }
+
     _renderStartScreenInfo() {
         const shopSpec = SHOP_LEVELS[this.state.upgrades.shopLevel - 1];
+        const lvl = this._getPlayerLevelInfo();
         if (this.hasExistingSave && (this.state.stats.totalSold > 0 || this.state.day > 1)) {
-            this.el.startSaveSummary.innerHTML = `Data Tersimpan: <strong>${shopSpec.name}</strong> • Hari ${this.state.day} • <strong>${this.state.coins.toLocaleString('id-ID')} Koin</strong>`;
+            this.el.startSaveSummary.innerHTML = `Data Tersimpan: <strong>${shopSpec.name}</strong> • Lv.${lvl.level} • Hari ${this.state.day} • <strong>${this.state.coins.toLocaleString('id-ID')} Koin</strong>`;
             this.el.btnStartPlay.textContent = `LANJUTKAN HARI KE-${this.state.day}`;
         } else {
-            this.el.startSaveSummary.innerHTML = `Mulai dengan modal <strong>125 Koin</strong> &amp; 5 squishy awal di lapak pinggir jalan.`;
+            this.el.startSaveSummary.innerHTML = `Modal awal <strong>125 Koin</strong> &amp; 5 squishy siap jual. Layani pembeli buat naik level!`;
             this.el.btnStartPlay.textContent = 'MULAI JUALAN SEKARANG';
         }
     }
@@ -218,9 +244,7 @@ export class ShopkinsSquishyGame {
         this.activeSquishMode = modeId;
         this.squishController?.setMode(modeId);
         const meta = SQUISH_MODES.find((m) => m.id === modeId) || SQUISH_MODES[0];
-        if (this.el.squishModeHint) {
-            this.el.squishModeHint.textContent = meta.hint;
-        }
+        if (this.el.squishModeHint) this.el.squishModeHint.textContent = meta.hint;
         this.el.squishModeBtns.forEach((btn) => {
             const active = btn.dataset.squishMode === modeId;
             btn.className = active
@@ -229,12 +253,67 @@ export class ShopkinsSquishyGame {
         });
     }
 
+    _triggerEndOfDay() {
+        this.state.dayClosed = true;
+        this.state.dayProgress = 100;
+        this.customers = [];
+        this.selectedCustomerUid = null;
+        audioEngine.playDayEndBell();
+
+        const lvl = this._getPlayerLevelInfo();
+        this.el.dayEndTitle.textContent = `Laporan Hari ke-${this.state.day}`;
+        this.el.dayEndSold.textContent = String(this.state.todayStats.sold);
+        this.el.dayEndCoins.textContent = `+${this.state.todayStats.earned.toLocaleString('id-ID')}`;
+        this.el.dayEndXp.textContent = `+${this.state.todayStats.xp} XP`;
+        this.el.dayEndLevelLabel.textContent = `Level ${lvl.level} — ${lvl.title}`;
+        this.el.dayEndXpLabel.textContent = lvl.isMax ? 'Level Maksimal!' : `${lvl.xpInLevel}/${lvl.xpNeededForNext} XP`;
+        this.el.dayEndXpBar.style.width = `${lvl.progressPct}%`;
+        this.el.dayEndNextUnlock.textContent = lvl.isMax
+            ? 'Semua 50 squishy sudah terbuka!'
+            : `Target Lv.${lvl.level + 1}: ${lvl.nextUnlockSummary} (+${lvl.nextRewardCoins} Koin bonus)`;
+        this.el.btnDayEndNext.textContent = `Buka Lapak Hari ke-${this.state.day + 1} →`;
+
+        this.el.dayEndModal.classList.remove('hidden');
+        this.renderAll();
+        this._scheduleSave();
+    }
+
+    _startNextDay() {
+        this.state.day += 1;
+        this.state.dayProgress = 0;
+        this.state.dayClosed = false;
+        this.state.todayStats = { sold: 0, earned: 0, xp: 0 };
+        this.spawnTimer = 1.0;
+
+        this.el.dayEndModal.classList.add('hidden');
+        audioEngine.playShopBell();
+        this._spawnCustomer(false);
+        this._showToast(`Selamat pagi! Lapak Hari ke-${this.state.day} resmi dibuka.`, 'success');
+        this.renderAll();
+        this._scheduleSave();
+    }
+
     _bindGlobalEvents() {
         this.el.btnStartPlay?.addEventListener('click', () => {
             this.isStarted = true;
             audioEngine.init();
-            audioEngine.playShopBell();
             this.el.startScreen.classList.add('hidden');
+            if (this.state.dayClosed) {
+                this._triggerEndOfDay();
+            } else {
+                audioEngine.playShopBell();
+            }
+        });
+
+        this.el.btnEndDayNow?.addEventListener('click', () => {
+            if (!this.state.dayClosed) this._triggerEndOfDay();
+        });
+
+        this.el.btnDayEndNext?.addEventListener('click', () => this._startNextDay());
+
+        this.el.btnDayEndShop?.addEventListener('click', () => {
+            this.el.dayEndModal.classList.add('hidden');
+            this._openMobilePhone('supplier');
         });
 
         this.el.soundBtn?.addEventListener('click', () => {
@@ -246,7 +325,7 @@ export class ShopkinsSquishyGame {
         });
 
         this.el.resetBtn?.addEventListener('click', async () => {
-            if (!window.confirm('Ulang dari Lapak Pinggir Jalan (Hari 1)? Progres koin dan upgrade saat ini akan dihapus.')) {
+            if (!window.confirm('Ulang dari Lapak Pinggir Jalan (Hari 1, Level 1)? Progres saat ini akan dihapus.')) {
                 return;
             }
             this.state = createInitialState();
@@ -254,6 +333,7 @@ export class ShopkinsSquishyGame {
             this.selectedCustomerUid = null;
             this.autoCashierProgress = 0;
             this.rackView = 'all';
+            this.el.dayEndModal.classList.add('hidden');
             localStorage.removeItem(STORAGE_KEY);
             if (!this.isStaticHost) {
                 try {
@@ -273,7 +353,6 @@ export class ShopkinsSquishyGame {
             this._showToast('Warung dimulai ulang dari Lapak Pinggir Jalan!', 'info');
         });
 
-        // 5 Gaya Remas mode switcher
         this.el.squishModeBtns.forEach((btn) => {
             btn.addEventListener('click', () => {
                 audioEngine.playPop(1.15);
@@ -286,7 +365,6 @@ export class ShopkinsSquishyGame {
             this.squishController?.resetDeformation();
         });
 
-        // Mobile bottom nav
         this.el.mobileNavBtns.forEach((btn) => {
             btn.addEventListener('click', () => {
                 audioEngine.playPop(1.08);
@@ -294,10 +372,19 @@ export class ShopkinsSquishyGame {
             });
         });
 
-        this.el.btnClosePhone?.addEventListener('click', () => this._closeMobilePhone());
-        this.el.phoneBackdrop?.addEventListener('click', () => this._closeMobilePhone());
+        this.el.btnClosePhone?.addEventListener('click', () => {
+            this._closeMobilePhone();
+            if (this.state.dayClosed) {
+                this.el.dayEndModal.classList.remove('hidden');
+            }
+        });
+        this.el.phoneBackdrop?.addEventListener('click', () => {
+            this._closeMobilePhone();
+            if (this.state.dayClosed) {
+                this.el.dayEndModal.classList.remove('hidden');
+            }
+        });
 
-        // Phone tabs
         this.el.tabButtons.forEach((btn) => {
             btn.addEventListener('click', () => {
                 this.activeTab = btn.dataset.dockTab;
@@ -307,7 +394,6 @@ export class ShopkinsSquishyGame {
             });
         });
 
-        // Rack view switcher
         this.el.rackViewBtns.forEach((btn) => {
             btn.addEventListener('click', () => {
                 this.rackView = btn.dataset.rackView;
@@ -318,7 +404,6 @@ export class ShopkinsSquishyGame {
             });
         });
 
-        // Squish modal close
         this.el.squishCloseBtn?.addEventListener('click', () => this.closeSquishModal());
         this.el.squishSecondaryClose?.addEventListener('click', () => this.closeSquishModal());
         this.el.squishModal?.addEventListener('click', (e) => {
@@ -437,9 +522,7 @@ export class ShopkinsSquishyGame {
                 });
                 if (res.ok) {
                     const data = await res.json();
-                    if (data.found && data.state) {
-                        loaded = data.state;
-                    }
+                    if (data.found && data.state) loaded = data.state;
                 }
             } catch (_) {}
         }
@@ -457,6 +540,7 @@ export class ShopkinsSquishyGame {
             this.state = {
                 ...fresh,
                 ...loaded,
+                todayStats: { ...fresh.todayStats, ...(loaded.todayStats || {}) },
                 upgrades: { ...fresh.upgrades, ...(loaded.upgrades || {}) },
                 stats: { ...fresh.stats, ...(loaded.stats || {}) },
                 inventory: loaded.inventory || fresh.inventory,
@@ -510,7 +594,7 @@ export class ShopkinsSquishyGame {
     }
 
     _formatGameClock(sep = ':') {
-        const totalMinutes = Math.floor(9 * 60 + (this.state.dayProgress / 100) * (12 * 60));
+        const totalMinutes = Math.floor(9 * 60 + (Math.min(100, this.state.dayProgress) / 100) * (12 * 60));
         const hh = String(Math.floor(totalMinutes / 60)).padStart(2, '0');
         const mm = String(totalMinutes % 60).padStart(2, '0');
         return `${hh}${sep}${mm}`;
@@ -521,16 +605,15 @@ export class ShopkinsSquishyGame {
     }
 
     _tick(dt) {
-        if (!this.isStarted) return;
+        if (!this.isStarted || this.state.dayClosed) return;
         const inSquishModal = !this.el.squishModal.classList.contains('hidden');
         if (inSquishModal) return;
 
-        this.state.dayProgress += dt * 0.75;
+        // 1 game day = ~110 seconds of active shop time, then PAUSES at 21:00!
+        this.state.dayProgress += dt * 0.9;
         if (this.state.dayProgress >= 100) {
-            this.state.dayProgress = 0;
-            this.state.day += 1;
-            this._showToast(`Hari ke-${this.state.day} dimulai! Semangat jualan!`, 'info');
-            this._scheduleSave();
+            this._triggerEndOfDay();
+            return;
         }
 
         if (this.el.clock) this.el.clock.textContent = this._formatGameClock(':');
@@ -547,8 +630,8 @@ export class ShopkinsSquishyGame {
             this.spawnTimer -= dt;
             if (this.spawnTimer <= 0) {
                 this._spawnCustomer(false);
-                const baseInterval = 5.8 * (1 - (ambience?.spawnSpeedup || 0));
-                this.spawnTimer = Math.max(2.4, baseInterval + Math.random() * 2.2);
+                const baseInterval = 5.5 * (1 - (ambience?.spawnSpeedup || 0));
+                this.spawnTimer = Math.max(2.3, baseInterval + Math.random() * 2.0);
             }
         }
 
@@ -606,9 +689,11 @@ export class ShopkinsSquishyGame {
     }
 
     _spawnCustomer(isInitial = false) {
+        if (this.state.dayClosed) return;
         const stockedIds = this._getDisplayedStockIds();
+        const lvl = this._getPlayerLevelInfo().level;
         const customer = generateCustomer({
-            supplierTier: this.state.upgrades.supplierTier,
+            playerLevel: lvl,
             glassLevel: this.state.upgrades.glassLevel,
             ambienceLevel: this.state.upgrades.ambienceLevel,
             stockedIds,
@@ -699,7 +784,7 @@ export class ShopkinsSquishyGame {
         if (action === 'sell') {
             const customer = this._getSelectedCustomer();
             if (!customer) {
-                this._showToast('Belum ada pembeli di depan meja. Tunggu sebentar ya!', 'info');
+                this._showToast('Belum ada pembeli di depan meja.', 'info');
                 return;
             }
             this._completeSale(customer, zone, index, false);
@@ -746,6 +831,8 @@ export class ShopkinsSquishyGame {
             return;
         }
 
+        const oldLevel = this._getPlayerLevelInfo().level;
+
         const shopSpec = SHOP_LEVELS[this.state.upgrades.shopLevel - 1];
         const glassSpec = GLASS_CASE_LEVELS[this.state.upgrades.glassLevel];
         const cashierSpec = AUTO_CASHIER_LEVELS[this.state.upgrades.autoCashierLevel];
@@ -758,12 +845,17 @@ export class ShopkinsSquishyGame {
         let tip = Math.round(price * evalResult.tipRatio);
         if (!byAutoCashier) {
             if (slot.multiStyleDemo) {
-                tip += Math.round(price * 0.28); // Multi-style ASMR combo bonus!
+                tip += Math.round(price * 0.28);
             } else if (slot.squishedDemo) {
                 tip += Math.round(price * 0.15);
             }
         }
         if (byAutoCashier && cashierSpec?.tipBonus) tip += Math.round(price * cashierSpec.tipBonus);
+
+        // Award Level XP per customer served!
+        let earnedXp = evalResult.grade === 'perfect' ? 14 : 8;
+        if (customer.isVip) earnedXp += 8;
+        if (slot.multiStyleDemo && !byAutoCashier) earnedXp += 4;
 
         if (evalResult.grade === 'perfect') {
             this.state.combo += 1;
@@ -777,35 +869,56 @@ export class ShopkinsSquishyGame {
 
         const totalCoins = Math.round(price + tip);
         this.state.coins += totalCoins;
+        this.state.xp = (this.state.xp || 0) + earnedXp;
         this.state.stats.totalSold += 1;
         this.state.stats.totalEarned += totalCoins;
+        this.state.todayStats.sold += 1;
+        this.state.todayStats.earned += totalCoins;
+        this.state.todayStats.xp += earnedXp;
 
         arr[index] = null;
         this.customers = this.customers.filter((c) => c.uid !== customer.uid);
         this.selectedCustomerUid = this.customers[0]?.uid || null;
 
-        audioEngine.playCashRegister(evalResult.grade === 'perfect');
-        this._spawnCoinFloat(`+${totalCoins} Koin`, byAutoCashier ? 'Kasir Bantu!' : evalResult.label);
+        // Check Level Up!
+        const newLevelInfo = this._getPlayerLevelInfo();
+        if (newLevelInfo.level > oldLevel) {
+            const lvlDef = PLAYER_LEVELS.find((l) => l.level === newLevelInfo.level);
+            const bonus = lvlDef?.rewardCoins || 50;
+            this.state.coins += bonus;
+            audioEngine.playLevelUpFanfare();
+            this._showToast(
+                `NAIK KE LEVEL ${newLevelInfo.level}! (+${bonus} Koin) ${lvlDef?.unlockSummary || ''}`,
+                'success'
+            );
+        } else {
+            audioEngine.playCashRegister(evalResult.grade === 'perfect');
+        }
 
-        const bonusText = slot.multiStyleDemo && !byAutoCashier
-            ? ' (+Tip Combo ASMR!)'
-            : slot.squishedDemo && !byAutoCashier
-                ? ' (+Tip Tes Remas)'
-                : '';
-        this._showToast(
-            `${byAutoCashier ? '[Kasir] ' : ''}Laku! ${customer.name} beli ${squishy.name} +${totalCoins} Koin${bonusText}`,
-            evalResult.grade === 'perfect' ? 'success' : 'info'
-        );
+        this._spawnCoinFloat(`+${totalCoins} Koin`, `+${earnedXp} XP`);
 
-        this.spawnTimer = Math.min(this.spawnTimer, 2.0);
+        if (newLevelInfo.level === oldLevel) {
+            const bonusText = slot.multiStyleDemo && !byAutoCashier
+                ? ' (+Combo ASMR!)'
+                : slot.squishedDemo && !byAutoCashier
+                    ? ' (+Tip Remas)'
+                    : '';
+            this._showToast(
+                `${byAutoCashier ? '[Kasir] ' : ''}Laku! ${customer.name} beli ${squishy.name} +${totalCoins} Koin${bonusText}`,
+                evalResult.grade === 'perfect' ? 'success' : 'info'
+            );
+        }
+
+        this.spawnTimer = Math.min(this.spawnTimer, 1.8);
         this.renderAll();
         this._scheduleSave();
     }
 
     _buyFromSupplier(itemId, qty = 1) {
         const squishy = getSquishyById(itemId);
-        if (squishy.supplierTier > this.state.upgrades.supplierTier) {
-            this._showToast('Upgrade Koneksi Grosir dulu untuk pesan barang ini!', 'warn');
+        const lvl = this._getPlayerLevelInfo().level;
+        if (squishy.unlockLevel > lvl) {
+            this._showToast(`Layani lebih banyak pembeli untuk naik ke Level ${squishy.unlockLevel}!`, 'warn');
             return;
         }
         const totalCost = squishy.buyPrice * qty;
@@ -915,14 +1028,6 @@ export class ShopkinsSquishyGame {
             this.state.upgrades.autoCashierLevel = next.level;
             this.autoCashierProgress = 0;
             successMsg = `${next.name} siap bantu jaga lapak!`;
-        } else if (key === 'supplierTier') {
-            const next = SUPPLIER_TIER_LEVELS[this.state.upgrades.supplierTier];
-            if (!next) return;
-            cost = next.cost;
-            if (this.state.coins < cost) return this._notEnoughCoins(cost);
-            this.state.coins -= cost;
-            this.state.upgrades.supplierTier = next.level;
-            successMsg = `Katalog ${next.name} terbuka di menu Belanja!`;
         } else if (key === 'ambienceLevel') {
             const next = AMBIENCE_LEVELS[this.state.upgrades.ambienceLevel + 1];
             if (!next) return;
@@ -944,12 +1049,13 @@ export class ShopkinsSquishyGame {
         this._showToast(`Koin belum cukup! Butuh ${cost} koin.`, 'warn');
     }
 
-    // ==================== 5-MODE SQUISH TEST STUDIO ====================
+    // ==================== 8-STYLE SQUISH TEST STUDIO ====================
     openSquishModal(context) {
         const squishy = getSquishyById(context.itemId);
         const scent = SCENTS[squishy.scent];
         const rise = RISE_TIERS[squishy.rise];
         const rarity = RARITIES[squishy.rarity];
+        const playerLvl = this._getPlayerLevelInfo().level;
 
         this.squishModalContext = context;
         this.state.stats.squishTests += 1;
@@ -970,12 +1076,12 @@ export class ShopkinsSquishyGame {
 
         const customer = this._getSelectedCustomer();
         if (context.mode === 'supplier') {
-            const unlocked = squishy.supplierTier <= this.state.upgrades.supplierTier;
+            const unlocked = squishy.unlockLevel <= playerLvl;
             const canAfford = this.state.coins >= squishy.buyPrice;
             this.el.squishContextInfo.innerHTML = unlocked
-                ? `<div class="text-xs font-semibold text-[#5C493E] bg-[#F7EFE4] px-3 py-2 rounded-xl">Coba 5 teknik remas (Tusuk, Genggam, Tarik, Pelintir, Geprek) sebelum beli!</div>`
-                : `<div class="text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 px-3 py-2 rounded-xl">Buka Agen Grosir Tier ${squishy.supplierTier} di tab Upgrade untuk kulakan barang ini.</div>`;
-            this.el.squishPrimaryCta.textContent = unlocked ? `Beli 1× (${squishy.buyPrice} Koin)` : `Terkunci (Tier ${squishy.supplierTier})`;
+                ? `<div class="text-xs font-semibold text-[#5C493E] bg-[#F7EFE4] px-3 py-2 rounded-xl">Coba 8 gaya remas ASMR (Tusuk, Cubit, Genggam, Tarik, Giling, Pelintir, Geprek, Kocok) sebelum beli!</div>`
+                : `<div class="text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 px-3 py-2 rounded-xl">Terbuka otomatis saat mencapai <strong>Level ${squishy.unlockLevel}</strong> (layani pembeli untuk dapat XP!).</div>`;
+            this.el.squishPrimaryCta.textContent = unlocked ? `Beli 1× (${squishy.buyPrice} Koin)` : `Terkunci (Butuh Lv.${squishy.unlockLevel})`;
             this.el.squishPrimaryCta.disabled = !unlocked || !canAfford;
             this.el.squishPrimaryCta.onclick = () => {
                 this._buyFromSupplier(squishy.id, 1);
@@ -1040,7 +1146,7 @@ export class ShopkinsSquishyGame {
             if (t.modesTriedCount >= 2) {
                 this.el.squishComboTag.textContent = `Combo ${t.modesTriedCount} Gaya! (+28% Tip)`;
             } else {
-                this.el.squishComboTag.textContent = `${t.modesTriedCount}/5 Gaya Dicoba`;
+                this.el.squishComboTag.textContent = `${t.modesTriedCount}/8 Gaya Dicoba`;
             }
         }
 
@@ -1054,21 +1160,16 @@ export class ShopkinsSquishyGame {
         }
 
         if (this.el.squishRiseStatus) {
-            const modeNames = {
-                poke: 'Tusuk Jari',
-                fist: 'Genggam 5 Jari',
-                stretch: 'Tarik Melar',
-                twist: 'Pelintir Spiral',
-                smash: 'Geprek Gepeng',
-            };
+            const modeObj = SQUISH_MODES.find((m) => m.id === t.mode);
+            const label = modeObj ? modeObj.label : 'Remas';
             if (t.isPressing) {
-                this.el.squishRiseStatus.textContent = `Gaya ${modeNames[t.mode] || 'Remas'} aktif (${t.squishPercent}%) — Lepas untuk lihat slow rising!`;
+                this.el.squishRiseStatus.textContent = `${label} aktif (${t.squishPercent}%) — Lepas untuk lihat slow rising!`;
             } else if (t.isRecovering) {
                 this.el.squishRiseStatus.textContent = 'Busa pelan-pelan mengembang kembali ke bentuk semula...';
             } else if (t.lastRecordedRiseTime > 0) {
-                this.el.squishRiseStatus.textContent = `Pulih utuh dalam ${t.lastRecordedRiseTime.toFixed(1)} detik! Coba gaya remas lain di atas!`;
+                this.el.squishRiseStatus.textContent = `Pulih utuh dalam ${t.lastRecordedRiseTime.toFixed(1)} detik! Coba gaya lain di atas!`;
             } else {
-                this.el.squishRiseStatus.textContent = 'Pilih gaya Tusuk / Genggam / Tarik / Pelintir / Geprek lalu sentuh squishy!';
+                this.el.squishRiseStatus.textContent = 'Pilih salah satu dari 8 gaya remas di atas lalu sentuh squishy!';
             }
         }
 
@@ -1102,17 +1203,27 @@ export class ShopkinsSquishyGame {
 
     _renderHud() {
         const shopSpec = SHOP_LEVELS[this.state.upgrades.shopLevel - 1];
+        const lvl = this._getPlayerLevelInfo();
+        const unlockedCount = SQUISHY_CATALOG.filter((s) => s.unlockLevel <= lvl.level).length;
+
         this.el.shopNameBadge.textContent = shopSpec.name;
-        this.el.shopTierBadge.textContent = `Lv.${shopSpec.level}`;
+        this.el.playerLevelBadge.textContent = `Lv.${lvl.level}`;
+        if (this.el.xpBar) this.el.xpBar.style.width = `${lvl.progressPct}%`;
+        if (this.el.xpText) {
+            this.el.xpText.textContent = lvl.isMax ? 'MAX' : `${lvl.xpInLevel}/${lvl.xpNeededForNext}`;
+        }
+
         const formattedCoins = this.state.coins.toLocaleString('id-ID');
         this.el.coins.textContent = formattedCoins;
         if (this.el.phoneCoins) this.el.phoneCoins.textContent = formattedCoins;
+        if (this.el.phoneLevelBadge) {
+            this.el.phoneLevelBadge.textContent = `Lv.${lvl.level} • ${unlockedCount}/50 Terbuka`;
+        }
 
         this.el.reputation.textContent = this.state.reputation.toFixed(1);
         this.el.day.textContent = `Hari ${this.state.day}`;
-        this.el.clock.textContent = this._formatGameClock(':');
+        this.el.clock.textContent = this.state.dayClosed ? 'TUTUP' : this._formatGameClock(':');
         if (this.el.phoneClock) this.el.phoneClock.textContent = this._formatGameClock('.');
-        this.el.soldCount.textContent = `${this.state.stats.totalSold} laku`;
         this.el.saveStatus.textContent = this.saveStatus;
 
         if (this.el.comboWrap) {
@@ -1134,6 +1245,16 @@ export class ShopkinsSquishyGame {
     }
 
     _renderCustomers() {
+        if (this.state.dayClosed) {
+            this.el.customerQueuePills.innerHTML = '';
+            this.el.activeCustomerStage.innerHTML = `
+                <div class="mb-4 px-4 py-3 rounded-xl bg-[#1F1713]/90 text-[#F5E8DA] text-xs font-bold border border-white/15 text-center">
+                    Lapak tutup (21:00). Tekan "Buka Lapak Besok" kalau sudah siap jualan lagi!
+                </div>
+            `;
+            return;
+        }
+
         if (this.customers.length === 0) {
             this.el.customerQueuePills.innerHTML = '';
             this.el.activeCustomerStage.innerHTML = `
@@ -1424,7 +1545,7 @@ export class ShopkinsSquishyGame {
                 <div class="bg-white rounded-2xl border border-[#E5E7EB] p-6 text-center mt-2">
                     <div class="w-12 h-12 rounded-2xl bg-[#FFF1EE] text-[#EE4D2D] flex items-center justify-center mx-auto mb-2.5">${ICONS.box}</div>
                     <h4 class="font-extrabold text-sm text-[#1F2329]">Kardus Gudang Kosong</h4>
-                    <p class="text-xs text-[#6B7280] mt-1 mb-4">Kulakan dari 30 koleksi squishy di tab Belanja dulu yuk!</p>
+                    <p class="text-xs text-[#6B7280] mt-1 mb-4">Kulakan dari 50 koleksi squishy di tab Belanja dulu yuk!</p>
                     <button type="button" data-jump-supplier
                         class="btn-tactile btn-primary-orange px-4 py-2.5 rounded-xl text-xs font-extrabold cursor-pointer">
                         Belanja Stok Sekarang
@@ -1484,18 +1605,21 @@ export class ShopkinsSquishyGame {
     }
 
     _renderSupplierTab() {
+        const lvlInfo = this._getPlayerLevelInfo();
         const filters = [
-            { id: 'all', label: 'Semua (30)' },
-            { id: 'jajanan', label: 'Jajanan Lokal' },
+            { id: 'all', label: 'Semua (50)' },
+            { id: 'unlocked', label: `Terbuka (${SQUISHY_CATALOG.filter((s) => s.unlockLevel <= lvlInfo.level).length})` },
+            { id: 'jajanan', label: 'Jajanan' },
             { id: 'kue', label: 'Roti & Kue' },
-            { id: 'buah', label: 'Buah Segar' },
-            { id: 'hewan', label: 'Hewan Lucu' },
+            { id: 'buah', label: 'Buah' },
+            { id: 'hewan', label: 'Hewan' },
             { id: 'fantasi', label: 'Fantasi' },
             { id: 'slow', label: 'Slow Rising' },
         ];
 
         const filtered = SQUISHY_CATALOG.filter((sq) => {
             if (this.supplierFilter === 'all') return true;
+            if (this.supplierFilter === 'unlocked') return sq.unlockLevel <= lvlInfo.level;
             if (this.supplierFilter === 'slow') return RISE_TIERS[sq.rise].isSlowRising;
             return sq.category === this.supplierFilter;
         });
@@ -1511,10 +1635,25 @@ export class ShopkinsSquishyGame {
             </button>
         `).join('');
 
+        const levelBanner = `
+            <div class="bg-white border border-[#E5E7EB] rounded-xl p-2.5">
+                <div class="flex items-center justify-between text-[11px] font-extrabold text-[#1F2329]">
+                    <span>Level ${lvlInfo.level} • ${lvlInfo.title}</span>
+                    <span class="text-[#16A34A]">${lvlInfo.isMax ? 'MAX LEVEL' : `${lvlInfo.xpInLevel}/${lvlInfo.xpNeededForNext} XP`}</span>
+                </div>
+                <div class="mt-1.5 h-1.5 bg-[#E5E7EB] rounded-full overflow-hidden">
+                    <div class="h-full bg-[#16A34A] rounded-full" style="width:${lvlInfo.progressPct}%"></div>
+                </div>
+                <div class="text-[10.5px] text-[#6B7280] mt-1">
+                    ${lvlInfo.isMax ? 'Semua 50 squishy sudah terbuka!' : `Layani pembeli buat buka: <strong>${lvlInfo.nextUnlockSummary}</strong>`}
+                </div>
+            </div>
+        `;
+
         const listHtml = filtered.map((sq) => {
             const scent = SCENTS[sq.scent];
             const rise = RISE_TIERS[sq.rise];
-            const unlocked = sq.supplierTier <= this.state.upgrades.supplierTier;
+            const unlocked = sq.unlockLevel <= lvlInfo.level;
             const canBuy1 = unlocked && this.state.coins >= sq.buyPrice;
             const canBuy3 = unlocked && this.state.coins >= sq.buyPrice * 3;
             const ownedCount = this.state.inventory[sq.id] || 0;
@@ -1523,7 +1662,7 @@ export class ShopkinsSquishyGame {
                 <div class="p-3 rounded-xl border ${unlocked ? 'bg-white border-[#E5E7EB]' : 'bg-[#ECEEF1] border-dashed border-[#CBD5E1] opacity-90'}">
                     <div class="flex items-start gap-3">
                         <div class="bg-[#F9FAFB] rounded-xl p-1 border border-[#F3F4F6] shrink-0">
-                            <img src="${getSquishyThumbnail(sq, 96)}" alt="${sq.name}" class="w-14 h-14 object-contain ${unlocked ? '' : 'grayscale-[45%]'}" />
+                            <img src="${getSquishyThumbnail(sq, 96)}" alt="${sq.name}" class="w-14 h-14 object-contain ${unlocked ? '' : 'grayscale-[50%]'}" />
                         </div>
                         <div class="min-w-0 flex-1">
                             <div class="flex items-center justify-between gap-1">
@@ -1542,8 +1681,8 @@ export class ShopkinsSquishyGame {
                     </div>
                     <div class="flex items-center justify-between gap-2 mt-2.5 pt-2 border-t border-[#F3F4F6]">
                         <button type="button" data-squish-test-id="${sq.id}" data-test-mode="supplier"
-                            class="px-3 py-1.5 rounded-lg text-[11px] font-extrabold bg-[#FEF3C7] text-[#92400E] hover:bg-[#FDE68A] cursor-pointer">
-                            5 Gaya Remas
+                            class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold bg-[#FEF3C7] text-[#92400E] hover:bg-[#FDE68A] cursor-pointer">
+                            8 Gaya Remas
                         </button>
                         ${unlocked ? `
                             <div class="flex items-center gap-1.5">
@@ -1557,8 +1696,8 @@ export class ShopkinsSquishyGame {
                                 </button>
                             </div>
                         ` : `
-                            <span class="inline-flex items-center gap-1 text-[11px] font-bold text-[#64748B]">
-                                ${ICONS.lock} Agen Tier ${sq.supplierTier}
+                            <span class="inline-flex items-center gap-1 text-[11px] font-extrabold text-[#64748B]">
+                                ${ICONS.lock} Buka di Lv.${sq.unlockLevel}
                             </span>
                         `}
                     </div>
@@ -1567,6 +1706,7 @@ export class ShopkinsSquishyGame {
         }).join('');
 
         this.el.dockContent.innerHTML = `
+            ${levelBanner}
             <div class="flex flex-wrap gap-1.5">${filterHtml}</div>
             <div class="space-y-2">${listHtml}</div>
         `;
@@ -1577,7 +1717,6 @@ export class ShopkinsSquishyGame {
         const nextShop = SHOP_LEVELS[u.shopLevel];
         const nextGlass = GLASS_CASE_LEVELS[u.glassLevel + 1];
         const nextCashier = AUTO_CASHIER_LEVELS[u.autoCashierLevel + 1];
-        const nextSupplier = SUPPLIER_TIER_LEVELS[u.supplierTier];
         const nextAmbience = AMBIENCE_LEVELS[u.ambienceLevel + 1];
 
         return [
@@ -1615,17 +1754,6 @@ export class ShopkinsSquishyGame {
                 maxed: !nextCashier,
             },
             {
-                key: 'supplierTier',
-                icon: ICONS.truck,
-                accentBg: 'bg-amber-100 text-amber-800',
-                category: 'Koneksi Grosir (30 Item)',
-                currentLabel: `Tier ${u.supplierTier}/4`,
-                nextTitle: nextSupplier ? nextSupplier.name : 'Semua 30 Squishy Terbuka',
-                nextDesc: nextSupplier ? nextSupplier.subtitle : 'Seluruh 30 koleksi squishy sudah bisa dipesan!',
-                cost: nextSupplier ? nextSupplier.cost : 0,
-                maxed: !nextSupplier,
-            },
-            {
                 key: 'ambienceLevel',
                 icon: ICONS.sparkle,
                 accentBg: 'bg-purple-100 text-purple-700',
@@ -1641,7 +1769,11 @@ export class ShopkinsSquishyGame {
 
     _renderUpgradesTab() {
         const upgrades = this._getUpgradesList();
+        const lvl = this._getPlayerLevelInfo();
         this.el.dockContent.innerHTML = `
+            <div class="bg-[#EEFBF3] border border-[#BBF7D0] text-[#166534] rounded-xl p-2.5 text-[11px] font-bold">
+                Katalog 50 Squishy sekarang otomatis terbuka sesuai <strong>Poin Level</strong> dari melayani pembeli (saat ini Lv.${lvl.level}). Upgrade di bawah khusus perluasan lapak, etalase &amp; kasir!
+            </div>
             <div class="space-y-2">
                 ${upgrades.map((item) => {
                     const canAfford = !item.maxed && this.state.coins >= item.cost;

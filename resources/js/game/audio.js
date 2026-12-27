@@ -1,5 +1,4 @@
-// Procedural Web Audio API ASMR Engine with 5 Distinct Squish Mode Profiles!
-// Modes: 'poke' (Tusuk Jari), 'fist' (Genggam Penuh), 'stretch' (Tarik Melar), 'twist' (Pelintir), 'smash' (Geprek)
+// Procedural Web Audio API ASMR Engine — 8 Squish Mode Profiles + Level Up & End-of-Day SFX!
 
 class AsmrAudioEngine {
     constructor() {
@@ -86,7 +85,7 @@ class AsmrAudioEngine {
         src.start(now, Math.random() * 1.6, 0.12);
     }
 
-    // Distinct ASMR sound profiles per squish style!
+    // 8 Distinct ASMR Squish Sound Profiles!
     startSquish(mode = 'poke', riseSpeedFactor = 1.0) {
         if (!this.enabled || !this.init()) return;
         this.stopRise();
@@ -105,7 +104,6 @@ class AsmrAudioEngine {
         const noiseGain = this.ctx.createGain();
 
         if (mode === 'smash') {
-            // Flat Palm Smash: punchy soft pillow thump + wide air whoosh!
             bandpass.frequency.setValueAtTime(1500, now);
             bandpass.frequency.exponentialRampToValueAtTime(280, now + 0.25);
             bandpass.Q.value = 1.1;
@@ -120,8 +118,57 @@ class AsmrAudioEngine {
             noiseGain.gain.setValueAtTime(0.001, now);
             noiseGain.gain.linearRampToValueAtTime(0.32, now + 0.03);
             noiseGain.gain.setTargetAtTime(0.06, now + 0.2, 0.15);
+        } else if (mode === 'pinch') {
+            // Cute two-finger cheek pinch squeak + crisp foam pucker!
+            bandpass.frequency.setValueAtTime(1750, now);
+            bandpass.frequency.exponentialRampToValueAtTime(680, now + 0.32);
+            bandpass.Q.value = 2.8;
+
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(340, now);
+            osc.frequency.exponentialRampToValueAtTime(580, now + 0.12);
+            osc.frequency.exponentialRampToValueAtTime(290, now + 0.22);
+            oscGain.gain.setValueAtTime(0.001, now);
+            oscGain.gain.linearRampToValueAtTime(0.09, now + 0.025);
+            oscGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
+
+            noiseGain.gain.setValueAtTime(0.001, now);
+            noiseGain.gain.linearRampToValueAtTime(0.2, now + 0.04);
+            noiseGain.gain.setTargetAtTime(0.07, now + 0.24, 0.18);
+        } else if (mode === 'roll') {
+            // Rolling pin wooden knead sweep
+            bandpass.frequency.setValueAtTime(780, now);
+            bandpass.frequency.linearRampToValueAtTime(460, now + 0.5);
+            bandpass.Q.value = 1.7;
+
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(110, now);
+            osc.frequency.exponentialRampToValueAtTime(68, now + 0.25);
+            oscGain.gain.setValueAtTime(0.001, now);
+            oscGain.gain.linearRampToValueAtTime(0.11, now + 0.03);
+            oscGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.27);
+
+            noiseGain.gain.setValueAtTime(0.001, now);
+            noiseGain.gain.linearRampToValueAtTime(0.24, now + 0.06);
+            noiseGain.gain.setTargetAtTime(0.14, now + 0.3, 0.22);
+        } else if (mode === 'shake') {
+            // Bouncy jelly pudding shake wobble!
+            bandpass.frequency.setValueAtTime(1050, now);
+            bandpass.Q.value = 2.2;
+
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(165, now);
+            osc.frequency.linearRampToValueAtTime(255, now + 0.09);
+            osc.frequency.linearRampToValueAtTime(155, now + 0.18);
+            osc.frequency.linearRampToValueAtTime(240, now + 0.27);
+            oscGain.gain.setValueAtTime(0.001, now);
+            oscGain.gain.linearRampToValueAtTime(0.12, now + 0.03);
+            oscGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.31);
+
+            noiseGain.gain.setValueAtTime(0.001, now);
+            noiseGain.gain.linearRampToValueAtTime(0.16, now + 0.05);
+            noiseGain.gain.setTargetAtTime(0.1, now + 0.25, 0.18);
         } else if (mode === 'fist') {
-            // Full Fist Squeeze: deep dense multi-finger foam crunch!
             bandpass.frequency.setValueAtTime(920, now);
             bandpass.frequency.exponentialRampToValueAtTime(260, now + 0.75);
             bandpass.Q.value = 1.5;
@@ -137,7 +184,6 @@ class AsmrAudioEngine {
             noiseGain.gain.linearRampToValueAtTime(0.28, now + 0.08);
             noiseGain.gain.setTargetAtTime(0.11, now + 0.4, 0.25);
         } else if (mode === 'stretch') {
-            // Stretch & Pull: elastic rubbery mochi tension sound
             bandpass.frequency.setValueAtTime(680, now);
             bandpass.frequency.linearRampToValueAtTime(1280, now + 0.55);
             bandpass.Q.value = 2.6;
@@ -153,7 +199,6 @@ class AsmrAudioEngine {
             noiseGain.gain.linearRampToValueAtTime(0.18, now + 0.07);
             noiseGain.gain.setTargetAtTime(0.09, now + 0.35, 0.2);
         } else if (mode === 'twist') {
-            // Twist & Swirl: textured foam rub / spiral creak
             bandpass.frequency.setValueAtTime(1350, now);
             bandpass.frequency.exponentialRampToValueAtTime(480, now + 0.6);
             bandpass.Q.value = 2.4;
@@ -169,7 +214,6 @@ class AsmrAudioEngine {
             noiseGain.gain.linearRampToValueAtTime(0.22, now + 0.06);
             noiseGain.gain.setTargetAtTime(0.1, now + 0.3, 0.22);
         } else {
-            // Finger Poke: localized crisp memory-foam dimple
             bandpass.frequency.setValueAtTime(1250, now);
             bandpass.frequency.exponentialRampToValueAtTime(420, now + 0.45);
             bandpass.Q.value = 1.9;
@@ -195,27 +239,27 @@ class AsmrAudioEngine {
 
         src.start(now, Math.random() * 1.2);
         osc.start(now);
-        osc.stop(now + 0.32);
+        osc.stop(now + 0.33);
 
         this.activeSquish = { src, bandpass, noiseGain, mode };
 
         let ticks = 0;
-        const baseCrinkleFreq = mode === 'fist' ? 1200 : mode === 'twist' ? 2000 : 1600;
+        const baseCrinkleFreq = mode === 'fist' ? 1200 : mode === 'pinch' ? 2100 : 1600;
         this._playFoamCrinkle(mode === 'fist' ? 1.1 : 0.85, baseCrinkleFreq);
         this.crinkleTimer = window.setInterval(() => {
             ticks++;
-            if (ticks > 18) return;
-            this._playFoamCrinkle(Math.max(0.25, 0.9 - ticks * 0.04) * riseSpeedFactor, baseCrinkleFreq);
-        }, mode === 'fist' ? 62 : 82);
+            if (ticks > 20) return;
+            this._playFoamCrinkle(Math.max(0.25, 0.9 - ticks * 0.035) * riseSpeedFactor, baseCrinkleFreq);
+        }, mode === 'roll' || mode === 'shake' ? 68 : 80);
     }
 
     modulateSquish(depth, dragSpeed = 0) {
         if (!this.activeSquish || !this.ctx) return;
         const now = this.ctx.currentTime;
-        const freq = 300 + (1 - depth) * 720 + Math.min(600, dragSpeed * 0.45);
+        const freq = 300 + (1 - depth) * 720 + Math.min(680, dragSpeed * 0.5);
         this.activeSquish.bandpass.frequency.setTargetAtTime(freq, now, 0.04);
-        if (dragSpeed > 180 && Math.random() < 0.3) {
-            this._playFoamCrinkle(0.55, 1850);
+        if (dragSpeed > 150 && Math.random() < 0.35) {
+            this._playFoamCrinkle(0.6, 1800);
         }
     }
 
@@ -242,15 +286,14 @@ class AsmrAudioEngine {
         this.stopRise();
 
         const now = this.ctx.currentTime;
-        const clampedDur = Math.max(0.45, Math.min(6.8, durationSec * Math.max(0.35, initialDepth)));
+        const clampedDur = Math.max(0.45, Math.min(7.2, durationSec * Math.max(0.35, initialDepth)));
 
-        // Fast-rising bounce boing on Stretch or Smash!
-        if (durationSec <= 1.3 && (mode === 'stretch' || mode === 'smash')) {
+        if (durationSec <= 1.3 || mode === 'shake') {
             const boing = this.ctx.createOscillator();
             const bGain = this.ctx.createGain();
             boing.type = 'sine';
-            boing.frequency.setValueAtTime(140, now);
-            boing.frequency.exponentialRampToValueAtTime(290, now + 0.14);
+            boing.frequency.setValueAtTime(145, now);
+            boing.frequency.exponentialRampToValueAtTime(295, now + 0.14);
             boing.frequency.exponentialRampToValueAtTime(185, now + 0.28);
             bGain.gain.setValueAtTime(0.001, now);
             bGain.gain.linearRampToValueAtTime(0.11, now + 0.02);
@@ -338,6 +381,44 @@ class AsmrAudioEngine {
             gain.connect(this.masterGain);
             osc.start(t);
             osc.stop(t + 0.36);
+        });
+    }
+
+    playLevelUpFanfare() {
+        if (!this.enabled || !this.init()) return;
+        const now = this.ctx.currentTime;
+        [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98].forEach((freq, idx) => {
+            const t = now + idx * 0.08;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.001, t);
+            gain.gain.linearRampToValueAtTime(0.18, t + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
+            osc.connect(gain);
+            gain.connect(this.masterGain);
+            osc.start(t);
+            osc.stop(t + 0.48);
+        });
+    }
+
+    playDayEndBell() {
+        if (!this.enabled || !this.init()) return;
+        const now = this.ctx.currentTime;
+        [880, 659.25, 523.25].forEach((freq, idx) => {
+            const t = now + idx * 0.16;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.001, t);
+            gain.gain.linearRampToValueAtTime(0.12, t + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
+            osc.connect(gain);
+            gain.connect(this.masterGain);
+            osc.start(t);
+            osc.stop(t + 0.58);
         });
     }
 
