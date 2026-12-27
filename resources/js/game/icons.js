@@ -285,3 +285,35 @@ export function renderCustomerMiniAvatar(avatar, isVip = false) {
         <circle cx="23.5" cy="23" r="1.6" fill="#2E1B27"/>
     </svg>`;
 }
+
+// Customer Holding & Squeezing the Squishy in both hands right on the counter!
+export function renderCustomerHoldingSquishy(avatar, thumbUrl, size = 'medium') {
+    const toySizeClass = size === 'jumbo' ? 'w-16 h-16' : size === 'mini' ? 'w-11 h-11' : 'w-14 h-14';
+    return `
+        <div class="relative flex items-end justify-center w-28 sm:w-32 h-28 sm:h-32 shrink-0 select-none">
+            <!-- Happy Customer Upper Body -->
+            <svg viewBox="0 0 110 124" class="w-full h-full drop-shadow-[0_6px_8px_rgba(0,0,0,0.25)]" aria-hidden="true">
+                <path d="M18 124 C21 94, 35 84, 55 84 C75 84, 89 94, 92 124 Z" fill="${avatar.shirt}" stroke="#36202E" stroke-width="2.6"/>
+                <rect x="47" y="73" width="16" height="15" rx="6" fill="${avatar.skin}"/>
+                <circle cx="55" cy="52" r="24" fill="${avatar.skin}" stroke="#36202E" stroke-width="2.5"/>
+                <path d="M31 49 C32 29, 43 24, 55 24 C67 24, 78 29, 79 49 C73 41, 65 39, 55 39 C45 39, 37 41, 31 49 Z" fill="${avatar.hair}"/>
+                <!-- Happy ^_^ eyes while squishing! -->
+                <path d="M40 53 q5 -6 10 0" stroke="#2E1B27" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+                <path d="M60 53 q5 -6 10 0" stroke="#2E1B27" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+                <ellipse cx="38" cy="59" rx="4.5" ry="2.5" fill="#FF6B95" opacity="0.65"/>
+                <ellipse cx="72" cy="59" rx="4.5" ry="2.5" fill="#FF6B95" opacity="0.65"/>
+                <path d="M47 62 q8 8 16 0" stroke="#36202E" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+            </svg>
+
+            <!-- Squishy being squeezed between customer's two hands! -->
+            <div class="absolute bottom-1 left-1/2 -translate-x-1/2 flex items-center justify-center pointer-events-none">
+                <span class="hand-left-squeeze w-4 h-6 rounded-full border-2 border-[#36202E] -mr-2 z-20 shadow-xs" style="background:${avatar.skin}"></span>
+                <img src="${thumbUrl}" alt="" class="${toySizeClass} object-contain toy-customer-squeeze z-10 drop-shadow-md" />
+                <span class="hand-right-squeeze w-4 h-6 rounded-full border-2 border-[#36202E] -ml-2 z-20 shadow-xs" style="background:${avatar.skin}"></span>
+            </div>
+
+            <!-- Floating Sparkle / Heart reaction -->
+            <span class="absolute top-1 right-1 text-sm font-extrabold text-[#FF4D79] animate-bounce">♥</span>
+        </div>
+    `;
+}

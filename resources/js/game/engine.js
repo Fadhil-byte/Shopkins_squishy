@@ -1,12 +1,14 @@
 import {
     AMBIENCE_LEVELS,
     AUTO_CASHIER_LEVELS,
+    BRANDS,
     GLASS_CASE_LEVELS,
     PLAYER_LEVELS,
     RARITIES,
     RISE_TIERS,
     SCENTS,
     SHOP_LEVELS,
+    SIZES,
     SQUISHY_CATALOG,
     SQUISH_MODES,
     evaluateMatch,
@@ -17,6 +19,7 @@ import {
 import { audioEngine } from './audio';
 import {
     ICONS,
+    renderCustomerHoldingSquishy,
     renderCustomerMiniAvatar,
     renderShopBackdropSvg,
     renderStandingCustomerSvg,
@@ -101,6 +104,7 @@ export class ShopkinsSquishyGame {
 
         this.squishModalContext = null;
         this.squishController = null;
+        this.customerInspecting = null;
 
         this.isStaticHost = Boolean(window.__STATIC_PAGES__) || window.location.hostname.endsWith('github.io');
         this.csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
@@ -700,13 +704,13 @@ export class ShopkinsSquishyGame {
         });
 
         if (isInitial && this.state.stats.totalSold === 0) {
-            customer.name = 'Nadia';
-            customer.role = 'Anak SMA';
+            customer.name = 'Zizi';
+            customer.role = 'Squishy Hunter';
             customer.isVip = false;
-            customer.requestText = 'Kak, cari yang wangi stroberi sama slow rising dong!';
+            customer.requestText = 'Spill yg wangi Strawberry & slow-mo dong kak! Kalo ada yg Licensed auto bungkus!';
             customer.criteria = { scent: 'stroberi', slowRising: true };
             customer.chips = [
-                { kind: 'scent', value: 'stroberi', label: 'Wangi Stroberi' },
+                { kind: 'scent', value: 'stroberi', label: 'Strawberry' },
                 { kind: 'slow', value: true, label: 'Slow Rising' },
             ];
         }
@@ -879,6 +883,31 @@ export class ShopkinsSquishyGame {
         arr[index] = null;
         this.customers = this.customers.filter((c) => c.uid !== customer.uid);
         this.selectedCustomerUid = this.customers[0]?.uid || null;
+
+        // Show customer physically holding and squeezing the squishy in both hands!
+        if (!byAutoCashier) {
+            const reactions = evalResult.grade === 'perfect'
+                ? [
+                    `OMG empuk bgtt!! ${squishy.name} ini worth it parah, bungkus kak!`,
+                    `Gila slow rising-nya juara! Makasih banyak kak! ✨`,
+                    `Gemoy polll!! Langsung masuk tas nih! ♥`,
+                ]
+                : [
+                    `Lumayan empuk sih kak, yaudah aku ambil yg ini ya!`,
+                    `Lucu juga teksturnya, oke deh check out kak!`,
+                ];
+            this.customerInspecting = {
+                customer,
+                squishy,
+                reactionText: reactions[Math.floor(Math.random() * reactions.length)],
+            };
+            audioEngine.startSquish('pinch', 1.0);
+            window.setTimeout(() => {
+                audioEngine.stopSquish();
+                this.customerInspecting = null;
+                this._renderCustomers();
+            }, 1450);
+        }
 
         // Check Level Up!
         const newLevelInfo = this._getPlayerLevelInfo();
@@ -1054,7 +1083,8 @@ export class ShopkinsSquishyGame {
         const squishy = getSquishyById(context.itemId);
         const scent = SCENTS[squishy.scent];
         const rise = RISE_TIERS[squishy.rise];
-        const rarity = RARITIES[squishy.rarity];
+        const brand = BRANDS[squishy.brand || 'common'];
+        const sizeMeta = SIZES[squishy.size || 'medium'];
         const playerLvl = this._getPlayerLevelInfo().level;
 
         this.squishModalContext = context;
@@ -1063,14 +1093,17 @@ export class ShopkinsSquishyGame {
         this.el.squishTitle.textContent = squishy.name;
         this.el.squishSubtitle.textContent = squishy.description;
         this.el.squishBadges.innerHTML = `
-            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-extrabold" style="background:${scent.softBg};color:${scent.textColor}">
-                Wangi ${scent.label}
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-extrabold" style="background:${brand.bg};color:${brand.text}">
+                ${squishy.licenseType === 'licensed' ? `★ ${brand.label} (Licensed)` : 'Common'}
             </span>
-            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-extrabold" style="background:${rise.badgeBg};color:${rise.badgeText}">
-                ${rise.label} (~${squishy.riseSeconds.toFixed(1)}d)
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-extrabold" style="background:${sizeMeta.bg};color:${sizeMeta.text}">
+                Size ${sizeMeta.label}
             </span>
-            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-bold" style="background:${rarity.bg};color:${rarity.text}">
-                ${rarity.label}
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-extrabold" style="background:${scent.softBg};color:${scent.textColor}">
+                ${scent.label}
+            </span>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-extrabold" style="background:${rise.badgeBg};color:${rise.badgeText}">
+                ${rise.label} (~${squishy.riseSeconds.toFixed(1)}s)
             </span>
         `;
 
@@ -1245,6 +1278,27 @@ export class ShopkinsSquishyGame {
     }
 
     _renderCustomers() {
+        // Priority 1: Show customer holding & squeezing the squishy they just bought!
+        if (this.customerInspecting) {
+            const { customer, squishy, reactionText } = this.customerInspecting;
+            const thumb = getSquishyThumbnail(squishy, 128);
+            this.el.activeCustomerStage.innerHTML = `
+                <div class="flex-none -mb-1">
+                    ${renderCustomerHoldingSquishy(customer.avatar, thumb, squishy.size)}
+                </div>
+                <div class="speech-card flex-1 max-w-md mb-3 rounded-2xl p-2.5 sm:p-3.5 border-[#16A34A] bg-[#F0FDF4]">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-extrabold text-xs sm:text-sm text-[#166534]">${customer.name} lagi nyobain ${squishy.name}!</span>
+                        <span class="px-2 py-0.5 rounded-md bg-[#16A34A] text-white text-[10px] font-extrabold">Terjual!</span>
+                    </div>
+                    <p class="text-xs sm:text-[13.5px] font-bold text-[#14532D] leading-snug mt-1">
+                        "${reactionText}"
+                    </p>
+                </div>
+            `;
+            return;
+        }
+
         if (this.state.dayClosed) {
             this.el.customerQueuePills.innerHTML = '';
             this.el.activeCustomerStage.innerHTML = `
@@ -1295,8 +1349,14 @@ export class ShopkinsSquishyGame {
                 const s = SCENTS[ch.value];
                 return `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md" style="background:${s.softBg};color:${s.textColor}">${ch.label}</span>`;
             }
-            if (ch.kind === 'ultra') {
+            if (ch.kind === 'ultra' || ch.kind === 'licensed') {
                 return `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-[#EADBFF] text-[#571FA3]">${ch.label}</span>`;
+            }
+            if (ch.kind === 'size') {
+                return `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-[#E0F2FE] text-[#075985]">${ch.label}</span>`;
+            }
+            if (ch.kind === 'common') {
+                return `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-[#EFECE8] text-[#574C46]">${ch.label}</span>`;
             }
             return `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-[#FFE0EB] text-[#A61B50]">${ch.label}</span>`;
         }).join('');
@@ -1394,7 +1454,10 @@ export class ShopkinsSquishyGame {
         const squishy = getSquishyById(slot.itemId);
         const scent = SCENTS[squishy.scent];
         const rise = RISE_TIERS[squishy.rise];
+        const brand = BRANDS[squishy.brand || 'common'];
+        const sizeMeta = SIZES[squishy.size || 'medium'];
         const thumb = getSquishyThumbnail(squishy, 136);
+        const imgSizeClass = squishy.size === 'jumbo' ? 'w-[74px] h-[74px]' : squishy.size === 'mini' ? 'w-12 h-12 my-2' : 'w-16 h-16';
         const glassSpec = GLASS_CASE_LEVELS[this.state.upgrades.glassLevel];
         const shopSpec = SHOP_LEVELS[this.state.upgrades.shopLevel - 1];
         const displayPrice = Math.round(
@@ -1434,8 +1497,12 @@ export class ShopkinsSquishyGame {
                 </div>
 
                 <div class="flex flex-col items-center my-1">
-                    <img src="${thumb}" alt="${squishy.name}" class="w-16 h-16 sm:w-[70px] sm:h-[70px] object-contain" />
+                    <img src="${thumb}" alt="${squishy.name}" class="${imgSizeClass} object-contain" />
                     <div class="text-xs font-extrabold text-[#1F2329] text-center leading-tight line-clamp-1 mt-0.5">${squishy.name}</div>
+                    <div class="flex flex-wrap items-center justify-center gap-1 mt-1">
+                        <span class="px-1.5 py-0.2 rounded text-[9px] font-extrabold" style="background:${brand.bg};color:${brand.text}">${brand.label}</span>
+                        <span class="px-1.5 py-0.2 rounded text-[9px] font-bold" style="background:${sizeMeta.bg};color:${sizeMeta.text}">${sizeMeta.label}</span>
+                    </div>
                     <div class="flex items-center gap-1 mt-0.5">
                         <span class="w-2 h-2 rounded-full shrink-0" style="background:${scent.color}"></span>
                         <span class="text-[10px] font-bold text-[#5C534E] truncate">${scent.label} • ${rise.shortLabel}</span>
@@ -1609,17 +1676,19 @@ export class ShopkinsSquishyGame {
         const filters = [
             { id: 'all', label: 'Semua (50)' },
             { id: 'unlocked', label: `Terbuka (${SQUISHY_CATALOG.filter((s) => s.unlockLevel <= lvlInfo.level).length})` },
-            { id: 'jajanan', label: 'Jajanan' },
-            { id: 'kue', label: 'Roti & Kue' },
-            { id: 'buah', label: 'Buah' },
-            { id: 'hewan', label: 'Hewan' },
-            { id: 'fantasi', label: 'Fantasi' },
+            { id: 'licensed', label: 'Licensed' },
+            { id: 'common', label: 'Common' },
+            { id: 'mini', label: 'Mini' },
+            { id: 'medium', label: 'Medium' },
+            { id: 'jumbo', label: 'Jumbo' },
             { id: 'slow', label: 'Slow Rising' },
         ];
 
         const filtered = SQUISHY_CATALOG.filter((sq) => {
             if (this.supplierFilter === 'all') return true;
             if (this.supplierFilter === 'unlocked') return sq.unlockLevel <= lvlInfo.level;
+            if (this.supplierFilter === 'licensed' || this.supplierFilter === 'common') return sq.licenseType === this.supplierFilter;
+            if (this.supplierFilter === 'mini' || this.supplierFilter === 'medium' || this.supplierFilter === 'jumbo') return sq.size === this.supplierFilter;
             if (this.supplierFilter === 'slow') return RISE_TIERS[sq.rise].isSlowRising;
             return sq.category === this.supplierFilter;
         });
@@ -1653,6 +1722,8 @@ export class ShopkinsSquishyGame {
         const listHtml = filtered.map((sq) => {
             const scent = SCENTS[sq.scent];
             const rise = RISE_TIERS[sq.rise];
+            const brand = BRANDS[sq.brand || 'common'];
+            const sizeMeta = SIZES[sq.size || 'medium'];
             const unlocked = sq.unlockLevel <= lvlInfo.level;
             const canBuy1 = unlocked && this.state.coins >= sq.buyPrice;
             const canBuy3 = unlocked && this.state.coins >= sq.buyPrice * 3;
@@ -1670,8 +1741,10 @@ export class ShopkinsSquishyGame {
                                 ${ownedCount > 0 ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-[#F3F4F6] text-[#374151]">Gudang: ${ownedCount}</span>` : ''}
                             </div>
                             <div class="flex flex-wrap gap-1 mt-1">
-                                <span class="text-[10px] font-bold px-2 py-0.5 rounded" style="background:${scent.softBg};color:${scent.textColor}">${scent.label}</span>
-                                <span class="text-[10px] font-bold px-2 py-0.5 rounded" style="background:${rise.badgeBg};color:${rise.badgeText}">${rise.label}</span>
+                                <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded" style="background:${brand.bg};color:${brand.text}">${sq.licenseType === 'licensed' ? `★ ${brand.label}` : 'Common'}</span>
+                                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded" style="background:${sizeMeta.bg};color:${sizeMeta.text}">${sizeMeta.label}</span>
+                                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded" style="background:${scent.softBg};color:${scent.textColor}">${scent.label}</span>
+                                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded" style="background:${rise.badgeBg};color:${rise.badgeText}">${rise.shortLabel}</span>
                             </div>
                             <div class="flex items-center justify-between text-[11px] mt-1.5">
                                 <span class="text-[#6B7280]">Modal: <strong class="text-[#1F2329]">${sq.buyPrice}</strong></span>

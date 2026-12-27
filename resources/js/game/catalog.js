@@ -1,9 +1,9 @@
-// Lapak Squishy — 50 Koleksi Squishy, 16 Aroma, Sistem Level XP Pembeli, & 8 Gaya Remas ASMR
+// Lapak Squishy — 50 English-Named Squishies, Famous Brands, Common vs Licensed, Mini/Medium/Jumbo & Gen-Z Requests
 
 export const SCENTS = {
     stroberi: {
         id: 'stroberi',
-        label: 'Stroberi',
+        label: 'Strawberry',
         color: '#E63968',
         softBg: '#FFE4EC',
         textColor: '#9E1C40',
@@ -11,7 +11,7 @@ export const SCENTS = {
     },
     vanilla: {
         id: 'vanilla',
-        label: 'Vanilla Susu',
+        label: 'Vanilla Milk',
         color: '#D99126',
         softBg: '#FEF1D6',
         textColor: '#855108',
@@ -27,7 +27,7 @@ export const SCENTS = {
     },
     cokelat: {
         id: 'cokelat',
-        label: 'Cokelat',
+        label: 'Chocolate',
         color: '#7D462B',
         softBg: '#F2E3DA',
         textColor: '#522915',
@@ -35,7 +35,7 @@ export const SCENTS = {
     },
     peach: {
         id: 'peach',
-        label: 'Persik Peach',
+        label: 'Sweet Peach',
         color: '#F26B4E',
         softBg: '#FFE8E0',
         textColor: '#A6371E',
@@ -43,7 +43,7 @@ export const SCENTS = {
     },
     melon: {
         id: 'melon',
-        label: 'Melon Segar',
+        label: 'Fresh Melon',
         color: '#4EB862',
         softBg: '#E1F9E5',
         textColor: '#1E6B2D',
@@ -51,7 +51,7 @@ export const SCENTS = {
     },
     pandan: {
         id: 'pandan',
-        label: 'Pandan Wangi',
+        label: 'Pandan',
         color: '#2E9E5B',
         softBg: '#DFF7E6',
         textColor: '#145930',
@@ -59,7 +59,7 @@ export const SCENTS = {
     },
     karamel: {
         id: 'karamel',
-        label: 'Gula Aren',
+        label: 'Brown Sugar',
         color: '#B86B28',
         softBg: '#FCECD9',
         textColor: '#784112',
@@ -67,7 +67,7 @@ export const SCENTS = {
     },
     pisang: {
         id: 'pisang',
-        label: 'Pisang Susu',
+        label: 'Banana Milk',
         color: '#E5B822',
         softBg: '#FFF8D6',
         textColor: '#7D6005',
@@ -75,7 +75,7 @@ export const SCENTS = {
     },
     mangga: {
         id: 'mangga',
-        label: 'Mangga Manis',
+        label: 'Sweet Mango',
         color: '#F59322',
         softBg: '#FFEDD6',
         textColor: '#965206',
@@ -83,7 +83,7 @@ export const SCENTS = {
     },
     jeruk: {
         id: 'jeruk',
-        label: 'Jeruk Segar',
+        label: 'Citrus Orange',
         color: '#F97316',
         softBg: '#FFEDD5',
         textColor: '#9A3412',
@@ -91,7 +91,7 @@ export const SCENTS = {
     },
     kopi: {
         id: 'kopi',
-        label: 'Kopi Susu',
+        label: 'Latte Coffee',
         color: '#6F4E37',
         softBg: '#EFE5DC',
         textColor: '#4A3222',
@@ -99,7 +99,7 @@ export const SCENTS = {
     },
     taro: {
         id: 'taro',
-        label: 'Taro Ungu',
+        label: 'Taro Milk',
         color: '#9353D3',
         softBg: '#F3E8FF',
         textColor: '#581C87',
@@ -107,7 +107,7 @@ export const SCENTS = {
     },
     bubblegum: {
         id: 'bubblegum',
-        label: 'Permen Karet',
+        label: 'Bubblegum',
         color: '#EC4899',
         softBg: '#FCE7F3',
         textColor: '#9D174D',
@@ -115,7 +115,7 @@ export const SCENTS = {
     },
     durian: {
         id: 'durian',
-        label: 'Durian Manis',
+        label: 'Creamy Durian',
         color: '#CA8A04',
         softBg: '#FEF9C3',
         textColor: '#713F12',
@@ -123,7 +123,7 @@ export const SCENTS = {
     },
     cotton_candy: {
         id: 'cotton_candy',
-        label: 'Harum Manis',
+        label: 'Cotton Candy',
         color: '#5C73E8',
         softBg: '#E6EBFF',
         textColor: '#2C3F9E',
@@ -139,11 +139,27 @@ export const SCENTS = {
     },
 };
 
+export const BRANDS = {
+    common: { id: 'common', label: 'Common', licenseType: 'common', bg: '#EFECE8', text: '#574C46' },
+    ibloom: { id: 'ibloom', label: 'iBloom', licenseType: 'licensed', bg: '#FFE0EC', text: '#A61B50' },
+    punimaru: { id: 'punimaru', label: 'Puni Maru', licenseType: 'licensed', bg: '#E0F2FE', text: '#0369A1' },
+    kiibru: { id: 'kiibru', label: 'Kiibru', licenseType: 'licensed', bg: '#FEF3C7', text: '#92400E' },
+    sanrio: { id: 'sanrio', label: 'Sanrio', licenseType: 'licensed', bg: '#FCE7F3', text: '#9D174D' },
+    eric: { id: 'eric', label: 'Eric Squishy', licenseType: 'licensed', bg: '#FFEDD5', text: '#9A3412' },
+    chawa: { id: 'chawa', label: 'Chawa', licenseType: 'licensed', bg: '#EDE9FE', text: '#5B21B6' },
+};
+
+export const SIZES = {
+    mini: { id: 'mini', label: 'Mini', scale: 0.84, bg: '#E0F2FE', text: '#075985' },
+    medium: { id: 'medium', label: 'Medium', scale: 0.96, bg: '#F3F4F6', text: '#374151' },
+    jumbo: { id: 'jumbo', label: 'Jumbo', scale: 1.12, bg: '#FEF3C7', text: '#92400E' },
+};
+
 export const RISE_TIERS = {
     fast: {
         id: 'fast',
-        label: 'Cepat Balik',
-        shortLabel: 'Cepat Balik',
+        label: 'Fast Rise',
+        shortLabel: 'Fast Rise',
         isSlowRising: false,
         badgeBg: '#EAECEF',
         badgeText: '#3E4756',
@@ -151,8 +167,8 @@ export const RISE_TIERS = {
     },
     medium: {
         id: 'medium',
-        label: 'Empuk Sedang',
-        shortLabel: 'Sedang',
+        label: 'Soft Medium',
+        shortLabel: 'Medium',
         isSlowRising: false,
         badgeBg: '#FDECC8',
         badgeText: '#8A520A',
@@ -179,22 +195,21 @@ export const RISE_TIERS = {
 };
 
 export const RARITIES = {
-    biasa: { id: 'biasa', label: 'Standar', bg: '#EFECE8', text: '#574C46' },
-    lucu: { id: 'lucu', label: 'Laris', bg: '#FFE3EE', text: '#AC1F58' },
-    premium: { id: 'premium', label: 'Premium', bg: '#E9DEFF', text: '#5C21B5' },
-    langka: { id: 'langka', label: 'Kolektor Sultan', bg: '#FDECA6', text: '#875400' },
+    biasa: { id: 'biasa', label: 'Common', bg: '#EFECE8', text: '#574C46' },
+    lucu: { id: 'lucu', label: 'Popular', bg: '#FFE3EE', text: '#AC1F58' },
+    premium: { id: 'premium', label: 'Licensed', bg: '#E9DEFF', text: '#5C21B5' },
+    langka: { id: 'langka', label: 'Rare Grail', bg: '#FDECA6', text: '#875400' },
 };
 
-// Player Level Curve (Unlocks Supplier Catalog automatically via Customer XP!)
 export const PLAYER_LEVELS = [
-    { level: 1, xpRequired: 0, rewardCoins: 0, title: 'Pedagang Pemula', unlockSummary: '8 Squishy Awal' },
-    { level: 2, xpRequired: 45, rewardCoins: 45, title: 'Penjual Ramah', unlockSummary: '+6 Squishy Baru (Kue Cubit, Kopi Susu, Bebek, dll)' },
-    { level: 3, xpRequired: 115, rewardCoins: 65, title: 'Langganan Warga', unlockSummary: '+6 Squishy Baru (Martabak, Boba, Kucing Oren, dll)' },
-    { level: 4, xpRequired: 210, rewardCoins: 90, title: 'Juragan Pasar', unlockSummary: '+6 Squishy Baru (Es Kepal, Roti Bakar, Paw Jelly, dll)' },
-    { level: 5, xpRequired: 340, rewardCoins: 120, title: 'Bintang Kuliner & Lucu', unlockSummary: '+6 Squishy Baru (Croissant, Durian Montong, Capybara Masbro!)' },
-    { level: 6, xpRequired: 500, rewardCoins: 160, title: 'Spesialis Slow Rising', unlockSummary: '+6 Squishy Baru (Alpukat, Axolotl, Paus Biru, Nanas, dll)' },
-    { level: 7, xpRequired: 700, rewardCoins: 210, title: 'Master ASMR Squishy', unlockSummary: '+6 Squishy Baru (Taiyaki, Hamster, Gurita Mood, Dino, dll)' },
-    { level: 8, xpRequired: 940, rewardCoins: 300, title: 'Sultan Squishy Nasional', unlockSummary: 'Semua 50 Squishy Terbuka (Panda, Unicorn, Mahkota Sultan!)' },
+    { level: 1, xpRequired: 0, rewardCoins: 0, title: 'Starter Booth', unlockSummary: '8 Starter Squishies' },
+    { level: 2, xpRequired: 45, rewardCoins: 45, title: 'Trending Seller', unlockSummary: '+6 Squishies (Kiibru, Mini & Medium drops)' },
+    { level: 3, xpRequired: 115, rewardCoins: 65, title: 'FYP Favorite', unlockSummary: '+6 Squishies (Eric Bakery & Puni Maru)' },
+    { level: 4, xpRequired: 210, rewardCoins: 90, title: 'Licensed Dealer', unlockSummary: '+6 Squishies (iBloom & Chawa)' },
+    { level: 5, xpRequired: 340, rewardCoins: 120, title: 'Squishy Curator', unlockSummary: '+6 Squishies (Jumbo Capybara, Durian, Croissant)' },
+    { level: 6, xpRequired: 500, rewardCoins: 160, title: 'Slow-Rise Expert', unlockSummary: '+6 Squishies (Axolotl, Whale, Bunny)' },
+    { level: 7, xpRequired: 700, rewardCoins: 210, title: 'ASMR Master', unlockSummary: '+6 Squishies (Octopus, Dino, Taiyaki Jumbo)' },
+    { level: 8, xpRequired: 940, rewardCoins: 300, title: 'Grail Collector', unlockSummary: 'All 50 Squishies Unlocked (iBloom & Sanrio Grails!)' },
 ];
 
 export function getLevelInfoByXp(xp = 0) {
@@ -231,7 +246,6 @@ export function getLevelInfoByXp(xp = 0) {
     };
 }
 
-// 8 Interactive Squish Styles in Squish Test Studio!
 export const SQUISH_MODES = [
     {
         id: 'poke',
@@ -261,7 +275,7 @@ export const SQUISH_MODES = [
         id: 'roll',
         label: 'Giling Kayu',
         shortLabel: 'Giling',
-        hint: 'Geser naik-turun / kiri-kanan buat menggilas squishy pakai rolling pin kayu!',
+        hint: 'Geser naik-turun buat menggilas squishy pakai rolling pin kayu!',
     },
     {
         id: 'twist',
@@ -283,12 +297,15 @@ export const SQUISH_MODES = [
     },
 ];
 
-// ==================== 50 DISTINCT SQUISHIES (UNLOCKED PER LEVEL 1..8) ====================
+// ==================== 50 ENGLISH SQUISHIES (COMMON vs LICENSED + MINI/MEDIUM/JUMBO) ====================
 export const SQUISHY_CATALOG = [
     // --- LEVEL 1 (8 Starter Squishies) ---
     {
         id: 'roti_stroberi',
-        name: 'Roti Sobek Stroberi',
+        name: 'Strawberry Soft Bun',
+        brand: 'eric',
+        licenseType: 'licensed',
+        size: 'medium',
         shape: 'bun',
         category: 'kue',
         scent: 'stroberi',
@@ -296,14 +313,17 @@ export const SQUISHY_CATALOG = [
         riseSeconds: 3.5,
         rarity: 'lucu',
         unlockLevel: 1,
-        buyPrice: 20,
-        sellPrice: 45,
+        buyPrice: 22,
+        sellPrice: 50,
         colors: { primary: '#FFA8C2', secondary: '#F25A87', accent: '#FFF6F8', cheek: '#E84878' },
-        description: 'Roti bulat glasir stroberi manis. Dipencet penyok dalam, baliknya pelan memuaskan.',
+        description: 'Eric Squishy licensed bakery bun with sweet strawberry glaze and smooth slow-rise foam.',
     },
     {
         id: 'donat_vanilla',
-        name: 'Donat Meses Kampung',
+        name: 'Classic Glazed Donut',
+        brand: 'common',
+        licenseType: 'common',
+        size: 'mini',
         shape: 'donut',
         category: 'kue',
         scent: 'vanilla',
@@ -311,14 +331,17 @@ export const SQUISHY_CATALOG = [
         riseSeconds: 0.9,
         rarity: 'biasa',
         unlockLevel: 1,
-        buyPrice: 14,
-        sellPrice: 32,
+        buyPrice: 12,
+        sellPrice: 28,
         colors: { primary: '#E8A864', secondary: '#FFF7E8', accent: '#F26B94', cheek: '#F0758E' },
-        description: 'Donat gula susu meses warna-warni. Busanya ringan & membal cepat saat digeprek.',
+        description: 'Common mini rainbow-sprinkle donut. Super cute bag charm size with bouncy fast rise.',
     },
     {
         id: 'klepon_pandan',
-        name: 'Klepon Pandan Lumer',
+        name: 'Pandan Mochi Ball',
+        brand: 'common',
+        licenseType: 'common',
+        size: 'mini',
         shape: 'klepon',
         category: 'jajanan',
         scent: 'pandan',
@@ -326,14 +349,17 @@ export const SQUISHY_CATALOG = [
         riseSeconds: 3.4,
         rarity: 'lucu',
         unlockLevel: 1,
-        buyPrice: 18,
-        sellPrice: 42,
+        buyPrice: 15,
+        sellPrice: 36,
         colors: { primary: '#7ED992', secondary: '#38A158', accent: '#9E5422', cheek: '#F27E98' },
-        description: 'Jajanan pasar bulat hijau tabur kelapa putih dengan lelehan gula merah di pucuknya!',
+        description: 'Common mini green pandan mochi ball topped with sweet palm sugar drizzle.',
     },
     {
         id: 'onde_wijen',
-        name: 'Onde-Onde Wijen',
+        name: 'Golden Sesame Puff',
+        brand: 'common',
+        licenseType: 'common',
+        size: 'mini',
         shape: 'onde',
         category: 'jajanan',
         scent: 'vanilla',
@@ -341,14 +367,17 @@ export const SQUISHY_CATALOG = [
         riseSeconds: 1.8,
         rarity: 'biasa',
         unlockLevel: 1,
-        buyPrice: 16,
-        sellPrice: 36,
+        buyPrice: 13,
+        sellPrice: 30,
         colors: { primary: '#E5A34B', secondary: '#C47E28', accent: '#FFF6DC', cheek: '#EB6A80' },
-        description: 'Bulatan onde-onde kuning keemasan penuh bintik wijen yang pas banget ditusuk-tusuk.',
+        description: 'Common mini sesame pastry ball with soft foam that is super fun to poke.',
     },
     {
         id: 'pao_kucing_matcha',
-        name: 'Bakpao Kucing Matcha',
+        name: 'Matcha Kitty Bao',
+        brand: 'punimaru',
+        licenseType: 'licensed',
+        size: 'medium',
         shape: 'cat',
         category: 'hewan',
         scent: 'matcha',
@@ -356,14 +385,17 @@ export const SQUISHY_CATALOG = [
         riseSeconds: 3.8,
         rarity: 'lucu',
         unlockLevel: 1,
-        buyPrice: 26,
-        sellPrice: 58,
+        buyPrice: 28,
+        sellPrice: 64,
         colors: { primary: '#96DBA8', secondary: '#4EB572', accent: '#FFF9E8', cheek: '#F587A2' },
-        description: 'Bakpao karakter kucing gembul wangi teh hijau matcha yang adem dan slow rising.',
+        description: 'Puni Maru licensed chubby matcha kitty bun with calming green tea scent.',
     },
     {
         id: 'cupcake_cokelat',
-        name: 'Bolu Kukus Cokelat',
+        name: 'Choco Cherry Cupcake',
+        brand: 'common',
+        licenseType: 'common',
+        size: 'medium',
         shape: 'cupcake',
         category: 'kue',
         scent: 'cokelat',
@@ -371,14 +403,17 @@ export const SQUISHY_CATALOG = [
         riseSeconds: 1.9,
         rarity: 'biasa',
         unlockLevel: 1,
-        buyPrice: 22,
-        sellPrice: 48,
+        buyPrice: 18,
+        sellPrice: 40,
         colors: { primary: '#945638', secondary: '#F2CA8F', accent: '#E83F65', cheek: '#F27E94' },
-        description: 'Bolu cup krim cokelat pekat dengan buah ceri merah di atasnya.',
+        description: 'Common medium chocolate frosting cupcake with a glossy red cherry on top.',
     },
     {
         id: 'pisang_susu',
-        name: 'Pisang Kepok Susu',
+        name: 'Sweet Milk Banana',
+        brand: 'common',
+        licenseType: 'common',
+        size: 'medium',
         shape: 'banana',
         category: 'buah',
         scent: 'pisang',
@@ -386,31 +421,37 @@ export const SQUISHY_CATALOG = [
         riseSeconds: 1.7,
         rarity: 'biasa',
         unlockLevel: 1,
-        buyPrice: 19,
-        sellPrice: 43,
+        buyPrice: 17,
+        sellPrice: 38,
         colors: { primary: '#FFE159', secondary: '#F2BE22', accent: '#FFFBE6', cheek: '#F2798F' },
-        description: 'Pisang kuning montok — paling seru kalau ditarik melar kiri-kanan!',
+        description: 'Common medium banana squishy — super stretchy when pulled side to side!',
     },
     {
         id: 'peach_mochi',
-        name: 'Mochi Persik Peach',
+        name: 'Blushing Peach',
+        brand: 'ibloom',
+        licenseType: 'licensed',
+        size: 'jumbo',
         shape: 'peach',
         category: 'buah',
         scent: 'peach',
         rise: 'slow',
-        riseSeconds: 3.9,
-        rarity: 'lucu',
+        riseSeconds: 4.1,
+        rarity: 'premium',
         unlockLevel: 1,
-        buyPrice: 28,
-        sellPrice: 64,
+        buyPrice: 36,
+        sellPrice: 82,
         colors: { primary: '#FFB8A1', secondary: '#F56E69', accent: '#59C270', cheek: '#EB596A' },
-        description: 'Buah persik kenyal merona dengan tekstur mochi slow rising halus.',
+        description: 'Iconic iBloom Jumbo Peach! Ultra-plush licensed foam with juicy sweet peach scent.',
     },
 
     // --- LEVEL 2 (+6 = 14 Squishies) ---
     {
         id: 'kue_cubit',
-        name: 'Kue Cubit Lumer',
+        name: 'Choco Drizzle Pancake',
+        brand: 'common',
+        licenseType: 'common',
+        size: 'mini',
         shape: 'kuecubit',
         category: 'jajanan',
         scent: 'vanilla',
@@ -418,14 +459,17 @@ export const SQUISHY_CATALOG = [
         riseSeconds: 3.4,
         rarity: 'lucu',
         unlockLevel: 2,
-        buyPrice: 24,
-        sellPrice: 55,
+        buyPrice: 20,
+        sellPrice: 46,
         colors: { primary: '#F5CE78', secondary: '#7D4427', accent: '#FF7096', cheek: '#F06A86' },
-        description: 'Kue cubit setengah matang dengan lelehan cokelat meses di atasnya — wajib dicubit gemas!',
+        description: 'Common mini fluffy street pancake topped with melted choco & rainbow sprinkles.',
     },
     {
         id: 'dadar_gulung',
-        name: 'Dadar Gulung Pandan',
+        name: 'Pandan Crepe Roll',
+        brand: 'common',
+        licenseType: 'common',
+        size: 'medium',
         shape: 'dadargulung',
         category: 'jajanan',
         scent: 'pandan',
@@ -433,44 +477,53 @@ export const SQUISHY_CATALOG = [
         riseSeconds: 3.5,
         rarity: 'lucu',
         unlockLevel: 2,
-        buyPrice: 25,
-        sellPrice: 56,
+        buyPrice: 22,
+        sellPrice: 50,
         colors: { primary: '#6BD482', secondary: '#34944C', accent: '#8C4A1E', cheek: '#F5849E' },
-        description: 'Gulungan dadar hijau berpori lembut isi unti kelapa gula merah.',
+        description: 'Common medium soft pandan crepe roll with sweet palm coconut swirl.',
     },
     {
         id: 'jeruk_mandarin',
-        name: 'Jeruk Ponkan Segar',
+        name: 'Juicy Mandarin Orange',
+        brand: 'kiibru',
+        licenseType: 'licensed',
+        size: 'medium',
         shape: 'orange',
         category: 'buah',
         scent: 'jeruk',
         rise: 'medium',
         riseSeconds: 2.0,
-        rarity: 'biasa',
+        rarity: 'lucu',
         unlockLevel: 2,
-        buyPrice: 24,
-        sellPrice: 54,
+        buyPrice: 28,
+        sellPrice: 64,
         colors: { primary: '#FF922B', secondary: '#E8590C', accent: '#51CF66', cheek: '#FF6B8B' },
-        description: 'Jeruk oranye bulat mengilap dengan tangkai daun hijau segar.',
+        description: 'Kiibru licensed glossy mandarin orange with fresh citrus scent.',
     },
     {
         id: 'bebek_kuning',
-        name: 'Bebek Mandi Gembul',
+        name: 'Sunny Bath Duck',
+        brand: 'common',
+        licenseType: 'common',
+        size: 'mini',
         shape: 'duck',
         category: 'hewan',
         scent: 'pisang',
         rise: 'fast',
         riseSeconds: 1.0,
-        rarity: 'lucu',
+        rarity: 'biasa',
         unlockLevel: 2,
-        buyPrice: 30,
-        sellPrice: 68,
+        buyPrice: 18,
+        sellPrice: 42,
         colors: { primary: '#FFE047', secondary: '#FF8826', accent: '#FFF5B8', cheek: '#FF7A92' },
-        description: 'Bebek kuning berjambul lucu yang kenyal membal kalau dikocok atau digeprek.',
+        description: 'Common mini yellow ducky that bounces right back when smashed.',
     },
     {
         id: 'kopi_kenangan',
-        name: 'Es Kopi Susu Aren',
+        name: 'Iced Caramel Latte',
+        brand: 'chawa',
+        licenseType: 'licensed',
+        size: 'medium',
         shape: 'kopocup',
         category: 'jajanan',
         scent: 'kopi',
@@ -478,31 +531,37 @@ export const SQUISHY_CATALOG = [
         riseSeconds: 3.6,
         rarity: 'lucu',
         unlockLevel: 2,
-        buyPrice: 32,
-        sellPrice: 72,
+        buyPrice: 34,
+        sellPrice: 78,
         colors: { primary: '#D9B38C', secondary: '#633B20', accent: '#FFF9F0', cheek: '#EB758E' },
-        description: 'Cup es kopi susu kekinian favorit pekerja kantoran dengan foam krim tebal.',
+        description: 'Chawa licensed cafe latte cup with realistic coffee aroma and slow-rise foam.',
     },
     {
         id: 'semangka_segar',
-        name: 'Potong Semangka Merah',
+        name: 'Fresh Watermelon Slice',
+        brand: 'kiibru',
+        licenseType: 'licensed',
+        size: 'jumbo',
         shape: 'watermelon',
         category: 'buah',
         scent: 'melon',
-        rise: 'fast',
-        riseSeconds: 1.1,
-        rarity: 'biasa',
+        rise: 'slow',
+        riseSeconds: 3.4,
+        rarity: 'lucu',
         unlockLevel: 2,
-        buyPrice: 27,
-        sellPrice: 60,
+        buyPrice: 36,
+        sellPrice: 82,
         colors: { primary: '#FF5E6C', secondary: '#43A85E', accent: '#2D2326', cheek: '#FF9BB0' },
-        description: 'Irisan semangka segitiga segar dengan kulit hijau dan biji hitam imut.',
+        description: 'Kiibru Jumbo Watermelon wedge! Huge size with crisp summer melon fragrance.',
     },
 
     // --- LEVEL 3 (+6 = 20 Squishies) ---
     {
         id: 'martabak_keju',
-        name: 'Martabak Cokelat Keju',
+        name: 'Choco Cheese Fold Cake',
+        brand: 'common',
+        licenseType: 'common',
+        size: 'jumbo',
         shape: 'martabak',
         category: 'jajanan',
         scent: 'cokelat',
@@ -510,14 +569,17 @@ export const SQUISHY_CATALOG = [
         riseSeconds: 4.0,
         rarity: 'lucu',
         unlockLevel: 3,
-        buyPrice: 40,
-        sellPrice: 92,
+        buyPrice: 36,
+        sellPrice: 82,
         colors: { primary: '#E8AD54', secondary: '#6E3B22', accent: '#FFF2A6', cheek: '#F0758E' },
-        description: 'Potongan martabak manis bersarang tebal dengan parutan keju & meses melimpah!',
+        description: 'Common jumbo folded street cake packed with chocolate & cheese filling.',
     },
     {
         id: 'boba_brown_sugar',
-        name: 'Cup Boba Gula Aren',
+        name: 'Brown Sugar Boba Cup',
+        brand: 'chawa',
+        licenseType: 'licensed',
+        size: 'medium',
         shape: 'boba',
         category: 'jajanan',
         scent: 'karamel',
@@ -525,14 +587,17 @@ export const SQUISHY_CATALOG = [
         riseSeconds: 3.7,
         rarity: 'lucu',
         unlockLevel: 3,
-        buyPrice: 38,
-        sellPrice: 86,
+        buyPrice: 40,
+        sellPrice: 92,
         colors: { primary: '#F5DEC2', secondary: '#7A431D', accent: '#3B2314', cheek: '#F07892' },
-        description: 'Gelas milk tea motif loreng gula aren lengkap dengan mutiara boba & sedotan besar.',
+        description: 'Chawa licensed tiger-stripe milk tea cup with glossy boba pearls.',
     },
     {
         id: 'kucing_oren',
-        name: 'Kucing Oren Bar-Bar',
+        name: 'Ginger Tabby Kitty',
+        brand: 'punimaru',
+        licenseType: 'licensed',
+        size: 'medium',
         shape: 'orangecat',
         category: 'hewan',
         scent: 'jeruk',
@@ -540,14 +605,17 @@ export const SQUISHY_CATALOG = [
         riseSeconds: 3.9,
         rarity: 'lucu',
         unlockLevel: 3,
-        buyPrice: 42,
-        sellPrice: 96,
+        buyPrice: 44,
+        sellPrice: 100,
         colors: { primary: '#FFA94D', secondary: '#E8590C', accent: '#FFF4E6', cheek: '#FF6B8B' },
-        description: 'Si Kucing Oren legendaris belang tiga di dahi! Bandel tapi super empuk kalau dicubit.',
+        description: 'Puni Maru licensed cheeky orange tabby cat — super squishy cheeks!',
     },
     {
         id: 'pukis_keju',
-        name: 'Kue Pukis Keju Susu',
+        name: 'Golden Cheese Boat',
+        brand: 'common',
+        licenseType: 'common',
+        size: 'mini',
         shape: 'pukis',
         category: 'jajanan',
         scent: 'vanilla',
@@ -555,14 +623,17 @@ export const SQUISHY_CATALOG = [
         riseSeconds: 2.1,
         rarity: 'biasa',
         unlockLevel: 3,
-        buyPrice: 34,
-        sellPrice: 76,
+        buyPrice: 22,
+        sellPrice: 50,
         colors: { primary: '#F7C663', secondary: '#B56B24', accent: '#FFF394', cheek: '#EB6C86' },
-        description: 'Kue pukis setengah lingkaran hangat dengan taburan keju parut di punggungnya.',
+        description: 'Common mini golden sponge boat topped with sweet cheddar shreds.',
     },
     {
         id: 'beruang_madu',
-        name: 'Beruang Madu Susu',
+        name: 'Honey Bear Loaf',
+        brand: 'eric',
+        licenseType: 'licensed',
+        size: 'medium',
         shape: 'bear',
         category: 'hewan',
         scent: 'vanilla',
@@ -570,14 +641,17 @@ export const SQUISHY_CATALOG = [
         riseSeconds: 3.6,
         rarity: 'lucu',
         unlockLevel: 3,
-        buyPrice: 38,
-        sellPrice: 84,
+        buyPrice: 40,
+        sellPrice: 90,
         colors: { primary: '#DB9B5E', secondary: '#FFF0D1', accent: '#A86432', cheek: '#F2798B' },
-        description: 'Boneka beruang karamel wangi susu madu. Favorit pelajar buat kado.',
+        description: 'Eric Squishy licensed caramel honey bear with creamy milk vanilla scent.',
     },
     {
         id: 'bolu_melon',
-        name: 'Kue Lapis Pandan Melon',
+        name: 'Melon Cream Sponge',
+        brand: 'common',
+        licenseType: 'common',
+        size: 'medium',
         shape: 'cake',
         category: 'kue',
         scent: 'melon',
@@ -585,16 +659,19 @@ export const SQUISHY_CATALOG = [
         riseSeconds: 2.0,
         rarity: 'biasa',
         unlockLevel: 3,
-        buyPrice: 34,
-        sellPrice: 74,
+        buyPrice: 28,
+        sellPrice: 62,
         colors: { primary: '#A8E8A3', secondary: '#FFFDF5', accent: '#4BBF66', cheek: '#F2809C' },
-        description: 'Potongan bolu lapis krim putih dengan wangi melon hijau segar.',
+        description: 'Common medium layered melon sponge cake with whipped cream.',
     },
 
     // --- LEVEL 4 (+6 = 26 Squishies) ---
     {
         id: 'es_kepal_milo',
-        name: 'Es Kepal Cokelat Lumer',
+        name: 'Choco Lava Snowball',
+        brand: 'chawa',
+        licenseType: 'licensed',
+        size: 'medium',
         shape: 'eskepal',
         category: 'jajanan',
         scent: 'cokelat',
@@ -603,43 +680,52 @@ export const SQUISHY_CATALOG = [
         rarity: 'premium',
         unlockLevel: 4,
         buyPrice: 48,
-        sellPrice: 110,
+        sellPrice: 112,
         colors: { primary: '#FFF5EB', secondary: '#6B3A20', accent: '#FFD43B', cheek: '#F0758E' },
-        description: 'Gunungan es serut kepal disiram saus cokelat kental & taburan kacang renyah!',
+        description: 'Chawa licensed shaved-ice mountain drenched in rich chocolate fudge!',
     },
     {
         id: 'roti_bakar_bandung',
-        name: 'Roti Bakar Cokelat',
+        name: 'Choco Toast Slice',
+        brand: 'eric',
+        licenseType: 'licensed',
+        size: 'jumbo',
         shape: 'toast',
         category: 'kue',
         scent: 'cokelat',
         rise: 'slow',
-        riseSeconds: 3.8,
-        rarity: 'lucu',
+        riseSeconds: 4.2,
+        rarity: 'premium',
         unlockLevel: 4,
-        buyPrice: 44,
-        sellPrice: 100,
+        buyPrice: 52,
+        sellPrice: 120,
         colors: { primary: '#F5D6A8', secondary: '#A86834', accent: '#633418', cheek: '#F06E88' },
-        description: 'Roti tawar tebal panggang bergaris panggangan dengan selai cokelat meleleh.',
+        description: 'Eric Squishy Jumbo thick-cut bakery toast with melted hazelnut chocolate.',
     },
     {
         id: 'es_krim_conello',
-        name: 'Es Krim Cone Stroberi',
+        name: 'Berry Mint Waffle Cone',
+        brand: 'ibloom',
+        licenseType: 'licensed',
+        size: 'medium',
         shape: 'icecream',
         category: 'jajanan',
         scent: 'stroberi',
         rise: 'slow',
-        riseSeconds: 3.5,
-        rarity: 'lucu',
+        riseSeconds: 3.8,
+        rarity: 'premium',
         unlockLevel: 4,
-        buyPrice: 38,
-        sellPrice: 86,
+        buyPrice: 46,
+        sellPrice: 108,
         colors: { primary: '#FF9EBB', secondary: '#D99B5E', accent: '#9BF2C4', cheek: '#E84878' },
-        description: 'Cone waffle renyah dengan 2 scoop es krim stroberi-mint yang asyik dipelintir.',
+        description: 'iBloom licensed double-scoop strawberry mint cone. Super fun to twist!',
     },
     {
         id: 'manggis_ratu',
-        name: 'Manggis Ungu Manis',
+        name: 'Purple Mangosteen',
+        brand: 'common',
+        licenseType: 'common',
+        size: 'mini',
         shape: 'mangosteen',
         category: 'buah',
         scent: 'melon',
@@ -647,14 +733,17 @@ export const SQUISHY_CATALOG = [
         riseSeconds: 4.0,
         rarity: 'lucu',
         unlockLevel: 4,
-        buyPrice: 46,
-        sellPrice: 105,
+        buyPrice: 32,
+        sellPrice: 74,
         colors: { primary: '#67295F', secondary: '#FFFDFB', accent: '#58B868', cheek: '#FF85A2' },
-        description: 'Buah manggis ungu dengan isi daging putih empuk seperti bantal salju!',
+        description: 'Common mini tropical mangosteen with pillowy white fruit segments.',
     },
     {
         id: 'boba_taro',
-        name: 'Pudding Susu Taro',
+        name: 'Taro Milk Pudding',
+        brand: 'chawa',
+        licenseType: 'licensed',
+        size: 'medium',
         shape: 'taropudding',
         category: 'kue',
         scent: 'taro',
@@ -663,13 +752,16 @@ export const SQUISHY_CATALOG = [
         rarity: 'premium',
         unlockLevel: 4,
         buyPrice: 50,
-        sellPrice: 115,
+        sellPrice: 116,
         colors: { primary: '#C096F2', secondary: '#8E54D1', accent: '#FFF7FA', cheek: '#FF7EB0' },
-        description: 'Pudding ungu taro berlapis krim susu yang bergoyang kenyal saat dikocok!',
+        description: 'Chawa licensed pastel taro pudding with jiggly whipped cream top.',
     },
     {
         id: 'paw_stroberi',
-        name: 'Telapak Kucing Jelly',
+        name: 'Jelly Kitty Paw',
+        brand: 'sanrio',
+        licenseType: 'licensed',
+        size: 'medium',
         shape: 'paw',
         category: 'hewan',
         scent: 'stroberi',
@@ -677,91 +769,109 @@ export const SQUISHY_CATALOG = [
         riseSeconds: 5.5,
         rarity: 'premium',
         unlockLevel: 4,
-        buyPrice: 54,
-        sellPrice: 125,
+        buyPrice: 58,
+        sellPrice: 136,
         colors: { primary: '#FFE3EC', secondary: '#F56998', accent: '#FFA8C5', cheek: '#E84878' },
-        description: 'Paw kucing tebal dengan bantalan pink kenyal. Ultra Slow Rising 5.5 detik!',
+        description: 'Sanrio licensed chubby cat paw with bouncy pink toe beans. Ultra Slow 5.5s!',
     },
 
     // --- LEVEL 5 (+6 = 32 Squishies) ---
     {
         id: 'capybara_santai',
-        name: 'Masbro Capybara Jeruk',
+        name: 'Chill Orange Capybara',
+        brand: 'punimaru',
+        licenseType: 'licensed',
+        size: 'jumbo',
         shape: 'capybara',
         category: 'hewan',
         scent: 'kopi',
         rise: 'ultra',
-        riseSeconds: 5.4,
+        riseSeconds: 5.6,
         rarity: 'premium',
         unlockLevel: 5,
-        buyPrice: 64,
-        sellPrice: 148,
+        buyPrice: 70,
+        sellPrice: 164,
         colors: { primary: '#A87048', secondary: '#7D4E2D', accent: '#FF922B', cheek: '#F2798F' },
-        description: 'Masbro Capybara super santai dengan buah jeruk kecil nangkring di atas kepalanya!',
+        description: 'Puni Maru Jumbo Capybara balancing a tiny mandarin on its head! Viral FYP favorite.',
     },
     {
         id: 'durian_montong',
-        name: 'Durian Montong Kupas',
+        name: 'King Durian Pod',
+        brand: 'common',
+        licenseType: 'common',
+        size: 'jumbo',
         shape: 'durian',
         category: 'buah',
         scent: 'durian',
         rise: 'ultra',
         riseSeconds: 5.2,
-        rarity: 'premium',
+        rarity: 'lucu',
         unlockLevel: 5,
-        buyPrice: 66,
-        sellPrice: 152,
+        buyPrice: 52,
+        sellPrice: 120,
         colors: { primary: '#FFE052', secondary: '#6E9E38', accent: '#FFF6B3', cheek: '#F0718A' },
-        description: 'Daging durian montong kuning tebal di atas kulit berduri — wangi duriannya khas banget!',
+        description: 'Common jumbo golden durian pod — ultra soft memory foam with rich durian scent.',
     },
     {
         id: 'croissant_butter',
-        name: 'Croissant Mentega',
+        name: 'French Butter Croissant',
+        brand: 'eric',
+        licenseType: 'licensed',
+        size: 'jumbo',
         shape: 'croissant',
         category: 'kue',
         scent: 'vanilla',
         rise: 'slow',
-        riseSeconds: 4.1,
+        riseSeconds: 4.3,
         rarity: 'premium',
         unlockLevel: 5,
-        buyPrice: 58,
-        sellPrice: 132,
+        buyPrice: 64,
+        sellPrice: 148,
         colors: { primary: '#E89F48', secondary: '#F7C97E', accent: '#C27424', cheek: '#F0718A' },
-        description: 'Roti bulan sabit berlapis-lapis wangi butter hangat. Enak banget ditarik & digiling!',
+        description: 'Eric Squishy Jumbo flaky croissant. Super satisfying to roll and stretch!',
     },
     {
         id: 'stroberi_jumbo',
-        name: 'Stroberi Kebun Jumbo',
+        name: 'Royal Giant Strawberry',
+        brand: 'ibloom',
+        licenseType: 'licensed',
+        size: 'jumbo',
         shape: 'strawberry',
         category: 'buah',
         scent: 'stroberi',
-        rise: 'slow',
-        riseSeconds: 4.2,
+        rise: 'ultra',
+        riseSeconds: 5.4,
         rarity: 'premium',
         unlockLevel: 5,
-        buyPrice: 56,
-        sellPrice: 128,
+        buyPrice: 68,
+        sellPrice: 158,
         colors: { primary: '#F2496B', secondary: '#4AB563', accent: '#FFE680', cheek: '#FF9EB5' },
-        description: 'Buah stroberi merah merona seukuran genggaman tangan dengan mahkota daun hijau.',
+        description: 'iBloom Jumbo Strawberry! Collector classic with rich berry scent & 5.4s slow rise.',
     },
     {
         id: 'waffle_madu',
-        name: 'Waffle Kotak Gula Aren',
+        name: 'Honeycomb Butter Waffle',
+        brand: 'common',
+        licenseType: 'common',
+        size: 'medium',
         shape: 'waffle',
         category: 'kue',
         scent: 'karamel',
         rise: 'medium',
         riseSeconds: 2.2,
-        rarity: 'lucu',
+        rarity: 'biasa',
         unlockLevel: 5,
-        buyPrice: 48,
-        sellPrice: 108,
+        buyPrice: 40,
+        sellPrice: 90,
         colors: { primary: '#E5A249', secondary: '#B86E22', accent: '#FFF099', cheek: '#EB6580' },
-        description: 'Waffle kotak bertekstur kisi-kisi dengan lelehan sirup aren & mentega di tengahnya.',
+        description: 'Common medium grid waffle with melting butter pat and caramel syrup.',
     },
     {
         id: 'bakso_mangkok',
-        name: 'Mangkok Bakso Ayam Jago',
+        name: 'Rooster Meatball Bowl',
+        brand: 'common',
+        licenseType: 'common',
+        size: 'medium',
         shape: 'bakso',
         category: 'jajanan',
         scent: 'karamel',
@@ -769,16 +879,19 @@ export const SQUISHY_CATALOG = [
         riseSeconds: 3.9,
         rarity: 'lucu',
         unlockLevel: 5,
-        buyPrice: 52,
-        sellPrice: 120,
+        buyPrice: 44,
+        sellPrice: 102,
         colors: { primary: '#FFFFFF', secondary: '#B59E8C', accent: '#E03E2D', cheek: '#F0758E' },
-        description: 'Squishy unik mangkok cap ayam jago berisi 3 pentol bakso gembul yang membal!',
+        description: 'Common medium iconic rooster bowl packed with 3 bouncy meatballs.',
     },
 
     // --- LEVEL 6 (+6 = 38 Squishies) ---
     {
         id: 'axolotl_pink',
-        name: 'Axolotl Pink Permen',
+        name: 'Bubblegum Axolotl',
+        brand: 'sanrio',
+        licenseType: 'licensed',
+        size: 'medium',
         shape: 'axolotl',
         category: 'hewan',
         scent: 'bubblegum',
@@ -786,29 +899,35 @@ export const SQUISHY_CATALOG = [
         riseSeconds: 5.5,
         rarity: 'premium',
         unlockLevel: 6,
-        buyPrice: 72,
-        sellPrice: 165,
+        buyPrice: 74,
+        sellPrice: 172,
         colors: { primary: '#FFB8D5', secondary: '#F25C98', accent: '#FFE6F0', cheek: '#E63976' },
-        description: 'Axolotl air berinsang rumbai pink manis dengan aroma permen karet bubblegum!',
+        description: 'Sanrio licensed pastel pink axolotl with sweet bubblegum aroma.',
     },
     {
         id: 'paus_biru',
-        name: 'Paus Gembul Samudra',
+        name: 'Ocean Baby Whale',
+        brand: 'punimaru',
+        licenseType: 'licensed',
+        size: 'jumbo',
         shape: 'whale',
         category: 'hewan',
         scent: 'bubblegum',
         rise: 'slow',
-        riseSeconds: 4.4,
+        riseSeconds: 4.5,
         rarity: 'premium',
         unlockLevel: 6,
-        buyPrice: 68,
-        sellPrice: 156,
+        buyPrice: 72,
+        sellPrice: 168,
         colors: { primary: '#74C0FC', secondary: '#FFFDF9', accent: '#339AF0', cheek: '#FF82A6' },
-        description: 'Paus biru bulat berpipi gembul lengkap dengan pancuran air mungil di kepalanya.',
+        description: 'Puni Maru Jumbo Whale! Huge rounded ocean buddy with cute water spout.',
     },
     {
         id: 'nanas_madu',
-        name: 'Nanas Madu Mahkota',
+        name: 'Golden Crown Pineapple',
+        brand: 'kiibru',
+        licenseType: 'licensed',
+        size: 'medium',
         shape: 'pineapple',
         category: 'buah',
         scent: 'mangga',
@@ -816,14 +935,17 @@ export const SQUISHY_CATALOG = [
         riseSeconds: 4.1,
         rarity: 'lucu',
         unlockLevel: 6,
-        buyPrice: 58,
-        sellPrice: 132,
+        buyPrice: 60,
+        sellPrice: 138,
         colors: { primary: '#FFD43B', secondary: '#F08C00', accent: '#40C057', cheek: '#F06585' },
-        description: 'Nanas madu bermotif ketupat timbul dengan daun mahkota hijau di puncaknya.',
+        description: 'Kiibru licensed textured golden pineapple with leafy crown.',
     },
     {
         id: 'mangga_harum',
-        name: 'Mangga Harum Manis',
+        name: 'Tropical Sweet Mango',
+        brand: 'common',
+        licenseType: 'common',
+        size: 'medium',
         shape: 'mango',
         category: 'buah',
         scent: 'mangga',
@@ -831,29 +953,35 @@ export const SQUISHY_CATALOG = [
         riseSeconds: 3.9,
         rarity: 'lucu',
         unlockLevel: 6,
-        buyPrice: 54,
-        sellPrice: 122,
+        buyPrice: 48,
+        sellPrice: 110,
         colors: { primary: '#FFB838', secondary: '#F26430', accent: '#5EC269', cheek: '#EB5270' },
-        description: 'Squishy mangga gradasi kuning-jingga yang padat dan wangi tropis manis.',
+        description: 'Common medium gradient sunset mango with sweet tropical fragrance.',
     },
     {
         id: 'kelinci_mochi',
-        name: 'Kelinci Telinga Panjang',
+        name: 'Floppy Ear Mochi Bunny',
+        brand: 'ibloom',
+        licenseType: 'licensed',
+        size: 'mini',
         shape: 'bunny',
         category: 'hewan',
         scent: 'stroberi',
-        rise: 'slow',
-        riseSeconds: 4.3,
+        rise: 'ultra',
+        riseSeconds: 5.2,
         rarity: 'premium',
         unlockLevel: 6,
-        buyPrice: 62,
-        sellPrice: 142,
+        buyPrice: 58,
+        sellPrice: 136,
         colors: { primary: '#FFF5F8', secondary: '#FFA8C5', accent: '#FF75A0', cheek: '#F25C8A' },
-        description: 'Kelinci putih bulat dengan kuping panjang yang gemas banget kalau ditarik atau dicubit.',
+        description: 'iBloom Mini Mochi Bunny! Pocket-sized licensed bunny with ultra-slow foam.',
     },
     {
         id: 'alpukat_mentega',
-        name: 'Alpukat Mentega Kocok',
+        name: 'Creamy Avocado Half',
+        brand: 'kiibru',
+        licenseType: 'licensed',
+        size: 'medium',
         shape: 'avocado',
         category: 'buah',
         scent: 'matcha',
@@ -861,16 +989,19 @@ export const SQUISHY_CATALOG = [
         riseSeconds: 5.3,
         rarity: 'premium',
         unlockLevel: 6,
-        buyPrice: 64,
-        sellPrice: 146,
+        buyPrice: 66,
+        sellPrice: 152,
         colors: { primary: '#B8E878', secondary: '#3B7A40', accent: '#8C5230', cheek: '#F27E98' },
-        description: 'Belahan alpukat hijau krem dengan biji bulat menonjol di perutnya. Ultra Slow Rising!',
+        description: 'Kiibru licensed creamy avocado half with squishy round seed.',
     },
 
     // --- LEVEL 7 (+6 = 44 Squishies) ---
     {
         id: 'gurita_balik',
-        name: 'Gurita Mood Gembul',
+        name: 'Moody Pink Octopus',
+        brand: 'punimaru',
+        licenseType: 'licensed',
+        size: 'medium',
         shape: 'octopus',
         category: 'hewan',
         scent: 'bubblegum',
@@ -878,29 +1009,35 @@ export const SQUISHY_CATALOG = [
         riseSeconds: 5.6,
         rarity: 'premium',
         unlockLevel: 7,
-        buyPrice: 78,
-        sellPrice: 180,
+        buyPrice: 80,
+        sellPrice: 186,
         colors: { primary: '#FF85B3', secondary: '#F04E8C', accent: '#FFD6E7', cheek: '#D6296A' },
-        description: 'Boneka gurita berkepala bulat besar dengan tentakel mungil melingkar yang empuk!',
+        description: 'Puni Maru licensed chubby octopus with 5 squishy tentacle pods.',
     },
     {
         id: 'dinosaurus_hijau',
-        name: 'Dino Kecil Pipi Merah',
+        name: 'Baby Dino Puff',
+        brand: 'chawa',
+        licenseType: 'licensed',
+        size: 'jumbo',
         shape: 'dino',
         category: 'hewan',
         scent: 'melon',
         rise: 'ultra',
-        riseSeconds: 5.5,
+        riseSeconds: 5.8,
         rarity: 'premium',
         unlockLevel: 7,
-        buyPrice: 80,
-        sellPrice: 185,
+        buyPrice: 86,
+        sellPrice: 202,
         colors: { primary: '#8CE99A', secondary: '#37B24D', accent: '#FFF3BF', cheek: '#FF6B8B' },
-        description: 'Bayi dinosaurus hijau pastel bersirip punggung bulat yang super padat busanya.',
+        description: 'Chawa Jumbo Baby Dino! Dense memory foam with sweet melon scent.',
     },
     {
         id: 'jamur_fantasi',
-        name: 'Jamur Polkadot Hutan',
+        name: 'Fairy Polka Mushroom',
+        brand: 'ibloom',
+        licenseType: 'licensed',
+        size: 'medium',
         shape: 'mushroom',
         category: 'fantasi',
         scent: 'stroberi',
@@ -908,29 +1045,35 @@ export const SQUISHY_CATALOG = [
         riseSeconds: 5.7,
         rarity: 'premium',
         unlockLevel: 7,
-        buyPrice: 76,
-        sellPrice: 175,
+        buyPrice: 78,
+        sellPrice: 182,
         colors: { primary: '#FF5C77', secondary: '#FFF8EB', accent: '#FFFFFF', cheek: '#FF758F' },
-        description: 'Jamur negeri dongeng bertopi merah polkadot putih yang membal waktu digeprek!',
+        description: 'iBloom licensed fairytale mushroom with bouncy red polka-dot cap.',
     },
     {
         id: 'awan_cotton',
-        name: 'Awan Harum Manis',
+        name: 'Cotton Candy Cloud',
+        brand: 'ibloom',
+        licenseType: 'licensed',
+        size: 'jumbo',
         shape: 'cloud',
         category: 'fantasi',
         scent: 'cotton_candy',
         rise: 'ultra',
-        riseSeconds: 5.8,
+        riseSeconds: 5.9,
         rarity: 'premium',
         unlockLevel: 7,
-        buyPrice: 74,
-        sellPrice: 170,
+        buyPrice: 84,
+        sellPrice: 196,
         colors: { primary: '#B3DCFF', secondary: '#FFB8E1', accent: '#FFE985', cheek: '#F277A8' },
-        description: 'Awan gulali pasar malam yang super lembut, baliknya pelan banget waktu diremas.',
+        description: 'iBloom Jumbo Pastel Cloud! Extra pillowy cotton candy foam.',
     },
     {
         id: 'taiyaki_cokelat',
-        name: 'Kue Ikan Taiyaki Lumer',
+        name: 'Choco Cream Taiyaki',
+        brand: 'eric',
+        licenseType: 'licensed',
+        size: 'medium',
         shape: 'taiyaki',
         category: 'jajanan',
         scent: 'cokelat',
@@ -939,13 +1082,16 @@ export const SQUISHY_CATALOG = [
         rarity: 'premium',
         unlockLevel: 7,
         buyPrice: 78,
-        sellPrice: 178,
+        sellPrice: 180,
         colors: { primary: '#E09A48', secondary: '#753E22', accent: '#F7C988', cheek: '#F06E88' },
-        description: 'Kue ikan Jepang isi krim cokelat dengan detail sisik timbul yang renyah bunyi ASMR-nya.',
+        description: 'Eric Squishy licensed Japanese fish pastry with crisp ASMR foam scales.',
     },
     {
         id: 'hamster_keju',
-        name: 'Hamster Pipi Gembul',
+        name: 'Chubby Cheek Hamster',
+        brand: 'sanrio',
+        licenseType: 'licensed',
+        size: 'mini',
         shape: 'hamster',
         category: 'hewan',
         scent: 'vanilla',
@@ -953,16 +1099,19 @@ export const SQUISHY_CATALOG = [
         riseSeconds: 5.6,
         rarity: 'premium',
         unlockLevel: 7,
-        buyPrice: 82,
-        sellPrice: 190,
+        buyPrice: 72,
+        sellPrice: 168,
         colors: { primary: '#F5B971', secondary: '#FFF7EB', accent: '#E08E45', cheek: '#FF7896' },
-        description: 'Hamster bulat berpipi super gembul — paling gemas kalau dicubit 2 jari!',
+        description: 'Sanrio Mini Hamster with giant pinchable cheeks and vanilla milk scent.',
     },
 
-    // --- LEVEL 8 (+6 = 50 Ultimate Sultan Squishies!) ---
+    // --- LEVEL 8 (+6 = 50 Ultimate Grails!) ---
     {
         id: 'pudding_matcha',
-        name: 'Pudding Karamel Matcha',
+        name: 'Matcha Caramel Pudding',
+        brand: 'chawa',
+        licenseType: 'licensed',
+        size: 'jumbo',
         shape: 'pudding',
         category: 'kue',
         scent: 'matcha',
@@ -970,14 +1119,17 @@ export const SQUISHY_CATALOG = [
         riseSeconds: 6.0,
         rarity: 'langka',
         unlockLevel: 8,
-        buyPrice: 88,
-        sellPrice: 205,
+        buyPrice: 92,
+        sellPrice: 218,
         colors: { primary: '#88D692', secondary: '#6E4228', accent: '#FFF7E3', cheek: '#F07D97' },
-        description: 'Squishy jumbo bentuk pudding saus karamel. Busa memory foam kualitas sultan!',
+        description: 'Chawa Jumbo Matcha Pudding! Signature slow-rising ASMR grail.',
     },
     {
         id: 'panda_bambu',
-        name: 'Panda Guling Pandan',
+        name: 'Bamboo Pandan Panda',
+        brand: 'punimaru',
+        licenseType: 'licensed',
+        size: 'jumbo',
         shape: 'panda',
         category: 'hewan',
         scent: 'pandan',
@@ -985,14 +1137,17 @@ export const SQUISHY_CATALOG = [
         riseSeconds: 6.1,
         rarity: 'langka',
         unlockLevel: 8,
-        buyPrice: 96,
-        sellPrice: 224,
+        buyPrice: 98,
+        sellPrice: 232,
         colors: { primary: '#FFFDF9', secondary: '#2E2B33', accent: '#7ED992', cheek: '#FF82A0' },
-        description: 'Boneka panda gembul beraroma pandan manis dengan busa padat super lambat balik.',
+        description: 'Puni Maru Jumbo Panda! Dense memory foam with sweet pandan fragrance.',
     },
     {
         id: 'makaron_lavender',
-        name: 'Makaron Sultan Lavender',
+        name: 'Royal Lavender Macaron',
+        brand: 'ibloom',
+        licenseType: 'licensed',
+        size: 'medium',
         shape: 'macaron',
         category: 'kue',
         scent: 'lavender',
@@ -1000,14 +1155,17 @@ export const SQUISHY_CATALOG = [
         riseSeconds: 6.3,
         rarity: 'langka',
         unlockLevel: 8,
-        buyPrice: 104,
-        sellPrice: 245,
+        buyPrice: 105,
+        sellPrice: 250,
         colors: { primary: '#C4A8FF', secondary: '#FFF2F9', accent: '#F5C242', cheek: '#F07EB4' },
-        description: 'Makaron impor wangi lavender Prancis dengan mutiara emas. Incaran pembeli Sultan!',
+        description: 'iBloom Royal Macaron with golden pearls & relaxing French lavender scent.',
     },
     {
         id: 'bintang_galaksi',
-        name: 'Bintang Malam Galaksi',
+        name: 'Galaxy Dream Star',
+        brand: 'sanrio',
+        licenseType: 'licensed',
+        size: 'medium',
         shape: 'star',
         category: 'fantasi',
         scent: 'taro',
@@ -1016,13 +1174,16 @@ export const SQUISHY_CATALOG = [
         rarity: 'langka',
         unlockLevel: 8,
         buyPrice: 115,
-        sellPrice: 272,
+        sellPrice: 275,
         colors: { primary: '#9381FF', secondary: '#FF9CE3', accent: '#FFE678', cheek: '#FF7EB6' },
-        description: 'Squishy bintang lima sudut warna langit galaksi ungu-pink. Enak banget dipelintir spiral!',
+        description: 'Sanrio Rare Galaxy Star! Iridescent pastel star with 6.5s ultra-slow rise.',
     },
     {
         id: 'unicorn_donat',
-        name: 'Donat Unicorn Sultan',
+        name: 'Magic Unicorn Ring',
+        brand: 'ibloom',
+        licenseType: 'licensed',
+        size: 'jumbo',
         shape: 'unicorn',
         category: 'fantasi',
         scent: 'stroberi',
@@ -1030,14 +1191,17 @@ export const SQUISHY_CATALOG = [
         riseSeconds: 6.8,
         rarity: 'langka',
         unlockLevel: 8,
-        buyPrice: 130,
-        sellPrice: 315,
+        buyPrice: 132,
+        sellPrice: 320,
         colors: { primary: '#FFC7E5', secondary: '#A8DFFF', accent: '#F5C038', cheek: '#EB5B8F' },
-        description: 'Ukuran jumbo bertanduk emas, wangi stroberi pekat & Ultra Slow 6.8 detik.',
+        description: 'iBloom Jumbo Unicorn Donut! Golden horn collector grail with 6.8s rise.',
     },
     {
         id: 'mahkota_sultan',
-        name: 'Bantal Mahkota Emas',
+        name: 'Golden Crown Cushion',
+        brand: 'ibloom',
+        licenseType: 'licensed',
+        size: 'jumbo',
         shape: 'crownpillow',
         category: 'fantasi',
         scent: 'lavender',
@@ -1045,10 +1209,10 @@ export const SQUISHY_CATALOG = [
         riseSeconds: 7.2,
         rarity: 'langka',
         unlockLevel: 8,
-        buyPrice: 150,
-        sellPrice: 365,
+        buyPrice: 155,
+        sellPrice: 380,
         colors: { primary: '#FFD447', secondary: '#E89B1E', accent: '#FF5C93', cheek: '#F05687' },
-        description: 'Mahakarya kasta tertinggi Level 8! Bantal mahkota raja berhias permata empuk dengan Slow Rising 7.2 detik!',
+        description: 'iBloom Ultimate Crown Grail! Level 8 VIP jewel cushion with 7.2s Ultra Slow Rise.',
     },
 ];
 
@@ -1161,52 +1325,115 @@ export const AMBIENCE_LEVELS = [
 ];
 
 const CUSTOMER_PROFILES = [
-    { name: 'Nadia', role: 'Anak SMA', hair: '#2B1E28', shirt: '#E86F92', skin: '#FAD3B8', style: 'bob' },
-    { name: 'Raka', role: 'Mahasiswa', hair: '#211F29', shirt: '#4B83D8', skin: '#EDBC98', style: 'short' },
-    { name: 'Ayu', role: 'Adik Kecil', hair: '#543025', shirt: '#4EB883', skin: '#FFE0C9', style: 'pigtails' },
+    { name: 'Zizi', role: 'Squishy Hunter', hair: '#2B1E28', shirt: '#E86F92', skin: '#FAD3B8', style: 'bob' },
+    { name: 'Raka', role: 'Anak Skena', hair: '#211F29', shirt: '#4B83D8', skin: '#EDBC98', style: 'short' },
+    { name: 'Nayla', role: 'TikTok ASMR', hair: '#543025', shirt: '#EC4899', skin: '#FFE0C9', style: 'pigtails' },
     { name: 'Bang Dimas', role: 'Driver Ojol', hair: '#1F1D24', shirt: '#16A34A', skin: '#E3AD86', style: 'cap' },
-    { name: 'Citra', role: 'Anak Magang', hair: '#45283C', shirt: '#8C6BE8', skin: '#FADAC3', style: 'bun' },
-    { name: 'Bu Sinta', role: 'Ibu Komplek', hair: '#33201E', shirt: '#E05A5A', skin: '#F2C6A2', style: 'long' },
-    { name: 'Fajar', role: 'Anak SMP', hair: '#3D2B20', shirt: '#3DAEC2', skin: '#FAD1B4', style: 'curly' },
-    { name: 'Mbak Ririn', role: 'Konten ASMR', hair: '#5A2D4A', shirt: '#F472B6', skin: '#FFE2D1', style: 'long' },
+    { name: 'Chika', role: 'FYP Addict', hair: '#45283C', shirt: '#8C6BE8', skin: '#FADAC3', style: 'bun' },
+    { name: 'Vina', role: 'Anak Magang', hair: '#33201E', shirt: '#E05A5A', skin: '#F2C6A2', style: 'long' },
+    { name: 'Fajar', role: 'Budak Tugas', hair: '#3D2B20', shirt: '#3DAEC2', skin: '#FAD1B4', style: 'curly' },
+    { name: 'Mbak Ririn', role: 'Kolektor iBloom', hair: '#5A2D4A', shirt: '#F472B6', skin: '#FFE2D1', style: 'long' },
     { name: 'Dito', role: 'Abis Ujian', hair: '#27272A', shirt: '#F59E0B', skin: '#EBC09C', style: 'short' },
-    { name: 'Tante Maya', role: 'Cari Kado', hair: '#4A2C2A', shirt: '#14B8A6', skin: '#FAD4BA', style: 'bob' },
-    { name: 'Pak Budi', role: 'Beliin Anak', hair: '#3B3B40', shirt: '#64748B', skin: '#E5B48E', style: 'short' },
     { name: 'Ci Clara', role: 'Kolektor Sultan', hair: '#5E314E', shirt: '#E5A93B', skin: '#FFE2CE', style: 'vip', isVip: true },
-    { name: 'Ko Hendra', role: 'Pemburu Langka', hair: '#222F54', shirt: '#7A58D6', skin: '#F2C3A0', style: 'vip', isVip: true },
+    { name: 'Ko Hendra', role: 'Grail Hunter', hair: '#222F54', shirt: '#7A58D6', skin: '#F2C3A0', style: 'vip', isVip: true },
 ];
 
-const CATEGORY_LABELS = {
-    jajanan: 'model jajanan pasar/minuman',
-    kue: 'bentuk roti atau kue',
-    hewan: 'karakter hewan gemas',
-    buah: 'bentuk buah segar',
-    fantasi: 'model unik/fantasi',
+const CATEGORY_SLANG = {
+    jajanan: 'jajanan gemoy',
+    kue: 'roti / bakery',
+    hewan: 'hewan gemoy',
+    buah: 'buah-buahan',
+    fantasi: 'model aesthetic',
 };
 
 function pickRandom(arr) {
     return arr[Math.floor(Math.random() * arr.length)];
 }
 
+// Trendy Gen-Z Indonesian Slang Request Templates!
 const REQUEST_TEMPLATES = [
     {
         type: 'scent_and_slow',
-        build: (target, profile) => {
-            const wangi = SCENTS[target.scent].label.toLowerCase();
+        build: (target) => {
+            const wangi = SCENTS[target.scent].label;
             const lines = [
-                `Kak, punya yang bau ${wangi} tapi baliknya pelan (slow rising) nggak?`,
-                `Lagi nyari squishy wangi ${wangi} yang pas dipencet nyokot lama gitu deh!`,
-                `Ada rekomendasi yang wangi ${wangi} dan empuk slow rising? Buat temen belajar nih.`,
-                `Pengen yang aromanya ${wangi} dong, asal jangan yang cepet banget baliknya ya!`,
-                `${profile.role === 'Driver Ojol' ? 'Abis narik seharian nih, ' : ''}cari yang wangi ${wangi} + slow rising dong biar rileks.`,
-                `Beli satu dong kak, syaratnya wangi ${wangi} sama harus slow rising ya!`,
+                `Spill yg wangi ${wangi} trus super slow-mo dong kak, no debat!`,
+                `Kak ada yg scent ${wangi} & slow rising ga? Butuh yg empuk parah sih.`,
+                `Fomo bgt pengen yg wangi ${wangi} tp baliknya lama, ada ga kak?`,
+                `Plis cariin yg bau ${wangi} yg slow rising, mau buat healing abis tugas 😭`,
+                `Lagi nyari yg ${wangi} + slow rising nih, kalo empuk auto bungkus!`,
             ];
             return {
                 text: pickRandom(lines),
                 criteria: { scent: target.scent, slowRising: true },
                 chips: [
-                    { kind: 'scent', value: target.scent, label: `Wangi ${SCENTS[target.scent].label}` },
+                    { kind: 'scent', value: target.scent, label: `${wangi}` },
                     { kind: 'slow', value: true, label: 'Slow Rising' },
+                ],
+            };
+        },
+    },
+    {
+        type: 'licensed_hunt',
+        build: (target) => {
+            const brand = BRANDS[target.brand];
+            const lines = [
+                `Ada yg Licensed ori ga kak? Kalo merk ${brand.label} auto check out sih!`,
+                `Nyari yg bermerk dong kak, no KW-KW. Ada ${brand.label} atau yg Licensed?`,
+                `Lagi berburu yg Licensed ori nih kak, budget aman asal empuk pol!`,
+                `Spill squishy Licensed dong kak, pengen ngerasain bedanya sama yg common!`,
+            ];
+            return {
+                text: pickRandom(lines),
+                criteria: { licenseType: 'licensed' },
+                chips: [
+                    { kind: 'licensed', value: 'licensed', label: 'Licensed Ori' },
+                ],
+            };
+        },
+    },
+    {
+        type: 'common_budget',
+        build: () => {
+            const lines = [
+                `Kak ada yg Common aja ga? Lagi akhir bulan nih, pengen yg murmer tp lucu!`,
+                `Cari yg Common biasa aja kak buat ngisi tas, ga perlu yg mahal-mahal hehe.`,
+                `Spill yg Common dong kak, mau beli buat adekku biar ga nangis.`,
+            ];
+            return {
+                text: pickRandom(lines),
+                criteria: { licenseType: 'common' },
+                chips: [
+                    { kind: 'common', value: 'common', label: 'Common (Murmer)' },
+                ],
+            };
+        },
+    },
+    {
+        type: 'size_request',
+        build: (target) => {
+            const sz = SIZES[target.size];
+            const lines = target.size === 'jumbo'
+                ? [
+                    `Pengen yg size JUMBO dong kak! Biar puas dipencet pake dua tangan!`,
+                    `Ada yg Jumbo ga kak? Yg gede parah gitu loh, lg viral di FYP!`,
+                    `Cari squishy Jumbo sih kak, kurang puas kalo yg kecil.`,
+                ]
+                : target.size === 'mini'
+                    ? [
+                        `Kak ada yg size Mini gemoy ga? Mau aku gantungin di tas sekolah!`,
+                        `Cari yg Mini aja deh kak, lucu banget soalnya mungil-mungil gitu.`,
+                        `Spill yg Mini dong kak, biar muat dibawa kemana-mana!`,
+                    ]
+                    : [
+                        `Cari yg ukuran Medium pas di genggaman aja kak, ga kekecilan ga kegedean.`,
+                        `Ada yg size Medium ga kak? Enak banget soalnya buat diremes satu tangan.`,
+                    ];
+            return {
+                text: pickRandom(lines),
+                criteria: { size: target.size },
+                chips: [
+                    { kind: 'size', value: target.size, label: `Size ${sz.label}` },
                 ],
             };
         },
@@ -1214,40 +1441,18 @@ const REQUEST_TEMPLATES = [
     {
         type: 'scent_only',
         build: (target) => {
-            const wangi = SCENTS[target.scent].label.toLowerCase();
+            const wangi = SCENTS[target.scent].label;
             const lines = [
-                `Ada yang wangi ${wangi} nggak kak? Lagi ngidam cium bau ${wangi} soalnya.`,
-                `Kak, stok squishy aroma ${wangi} sebelah mana ya? Terserah bentuknya apa aja.`,
-                `Mau beli kado buat temen, dia suka banget sama wangi ${wangi}!`,
-                `Bebas model apa aja kak, yang penting pas dicium keluar wangi ${wangi}.`,
-                `Punya squishy rasa-rasa ${wangi} nggak? Pengen koleksi yang harum itu.`,
-                `Cari yang wanginya ${wangi} dong, mau dicium-cium sambil nonton drakor.`,
+                `Ada yg wanginya ${wangi} ga kak? Suka bgt sih sama bau ${wangi} ✨`,
+                `Bebas bentuknya apa aja, yg penting scent-nya ${wangi} ya kak!`,
+                `Lg pengen banget nyium yg ${wangi} nih kak, spill yg ada di rak dong!`,
+                `Kalo ada yg wangi ${wangi} langsung kasih ke aku aja kak, auto angkut!`,
             ];
             return {
                 text: pickRandom(lines),
                 criteria: { scent: target.scent },
                 chips: [
-                    { kind: 'scent', value: target.scent, label: `Wangi ${SCENTS[target.scent].label}` },
-                ],
-            };
-        },
-    },
-    {
-        type: 'category_only',
-        build: (target) => {
-            const cat = CATEGORY_LABELS[target.category];
-            const lines = [
-                `Lagi pengen ngumpulin squishy ${cat} nih, ada yang lucu nggak?`,
-                `Kak, di rak ada ${cat}? Lagi bosen sama bentuk yang biasa.`,
-                `Adikku nitip dibeliin squishy ${cat}, bebas deh wangi apa aja.`,
-                `Mau liat yang ${cat} dong kak, kayaknya seru buat pajangan meja.`,
-                `Ada stok ${cat} nggak? Tadi lewat sini kayaknya ada yang gemes.`,
-            ];
-            return {
-                text: pickRandom(lines),
-                criteria: { category: target.category },
-                chips: [
-                    { kind: 'category', value: target.category, label: cat },
+                    { kind: 'scent', value: target.scent, label: `${wangi}` },
                 ],
             };
         },
@@ -1255,13 +1460,11 @@ const REQUEST_TEMPLATES = [
     {
         type: 'slow_and_category',
         build: (target) => {
-            const cat = CATEGORY_LABELS[target.category];
+            const cat = CATEGORY_SLANG[target.category];
             const lines = [
-                `Nyari ${cat} yang beneran slow rising nih, buat diremes pas macet!`,
-                `Kak, ada ${cat} tapi busanya yang empuk slow rising nggak?`,
-                `Pengen ${cat} buat konten ASMR, wajib yang baliknya pelan ya kak!`,
-                `Lagi pengen banget ${cat}, tapi syaratnya harus slow rising biar puas pencetnya.`,
-                `Tolong ambilin ${cat} yang slow rising dong kak, mau langsung aku tes!`,
+                `Nyari ${cat} yg slow rising dong kak, mau buat konten ASMR TikTok!`,
+                `Kak ada ${cat} tp yg slow-mo banget ga pas dilepas?`,
+                `Pengen ${cat} sih kak, syaratnya wajib slow rising biar ga zonk.`,
             ];
             return {
                 text: pickRandom(lines),
@@ -1276,19 +1479,18 @@ const REQUEST_TEMPLATES = [
     {
         type: 'ultra_slow',
         build: (target) => {
-            const wangi = SCENTS[target.scent].label.toLowerCase();
+            const wangi = SCENTS[target.scent].label;
             const lines = [
-                `Kak, ada yang kelas Ultra Slow Rising wangi ${wangi}? Berani bayar mahal nih!`,
-                `Butuh yang Ultra Slow Rising aroma ${wangi} buat direcord video ASMR!`,
-                `Cari yang baliknya paling lama (Ultra Slow) + wangi ${wangi} ya kak.`,
-                `Koleksiku kurang yang Ultra Slow Rising wangi ${wangi} nih, di sini jual?`,
+                `Cari yg Ultra Slow Rising wangi ${wangi} dong kak, yg paling lama baliknya!`,
+                `Butuh yg Ultra Slow Rising + scent ${wangi}, berani bayar mahal buat konten!`,
+                `Ada yg Ultra Slow-Mo wangi ${wangi} ga? Koleksiku kurang itu nih!`,
             ];
             return {
                 text: pickRandom(lines),
                 criteria: { ultraSlow: true, scent: target.scent },
                 chips: [
-                    { kind: 'ultra', value: true, label: 'Ultra Slow Rising' },
-                    { kind: 'scent', value: target.scent, label: `Wangi ${SCENTS[target.scent].label}` },
+                    { kind: 'ultra', value: true, label: 'Ultra Slow' },
+                    { kind: 'scent', value: target.scent, label: `${wangi}` },
                 ],
             };
         },
@@ -1296,13 +1498,12 @@ const REQUEST_TEMPLATES = [
     {
         type: 'specific_item',
         build: (target) => {
+            const brandLabel = BRANDS[target.brand].label;
             const lines = [
-                `Kak, ${target.name} masih ada stok? Tadi temenku pamer beli di sini!`,
-                `Dari rumah udah ngincer ${target.name} nih, boleh tes remas bentar nggak?`,
-                `Spill ${target.name} dong kak! Katanya empuk banget ya?`,
-                `Nitip beli ${target.name} satu ya kak, jangan sampai kehabisan!`,
-                `Eh ada ${target.name}! Boleh aku coba cubit atau giling dulu sebelum bayar?`,
-                `Katanya di lapak ini ${target.name}-nya bagus ya? Coba lihat dong!`,
+                `Kak, ${target.name} (${brandLabel}) masih ready ga? Udah ngincer dari kemaren!`,
+                `Spill ${target.name} dong kak, katanya slow risingnya juara bgt ya?`,
+                `Eh ada ${target.name}! Boleh tes pencet bentar ga sebelum aku bayar?`,
+                `FYP ku penuh ${target.name} mulu nih, masih ada stok ga kak?`,
             ];
             return {
                 text: pickRandom(lines),
@@ -1317,17 +1518,15 @@ const REQUEST_TEMPLATES = [
         type: 'any_slow',
         build: () => {
             const lines = [
-                `Abis pusing nugas nih kak, bebas squishy apa aja asal beneran slow rising!`,
-                `Lagi butuh pelampiasan buat diremes-remas, yang penting slow rising ya.`,
-                `Terserah wangi & bentuknya kak, pokoknya harus empuk slow rising!`,
-                `Ada squishy yang baliknya pelan? Mau buat anti-stres di meja kerja.`,
-                `Pilihin satu dong kak yang paling slow rising di lapak ini!`,
+                `Spill squishy paling slow rising di lapak ini dong kak, lagi butuh healing!`,
+                `Terserah merk & bentuknya kak, asal beneran slow rising parah!`,
+                `Pilihin satu yg paling empuk & slow-mo dong kak, mau langsung aku remes!`,
             ];
             return {
                 text: pickRandom(lines),
                 criteria: { slowRising: true },
                 chips: [
-                    { kind: 'slow', value: true, label: 'Wajib Slow Rising' },
+                    { kind: 'slow', value: true, label: 'Slow Rising' },
                 ],
             };
         },
@@ -1350,13 +1549,13 @@ export function generateCustomer({ playerLevel = 1, glassLevel = 0, ambienceLeve
     if (stockedIds.length > 0 && Math.random() < 0.72) {
         const stockedCatalog = stockedIds.map((id) => getSquishyById(id));
         if (isVip) {
-            const premiumStocked = stockedCatalog.filter((s) => s.rise === 'ultra' || s.rise === 'slow');
+            const premiumStocked = stockedCatalog.filter((s) => s.rise === 'ultra' || s.licenseType === 'licensed');
             targetPool = premiumStocked.length > 0 ? premiumStocked : stockedCatalog;
         } else {
             targetPool = stockedCatalog;
         }
     } else if (isVip) {
-        const highTier = unlockedItems.filter((s) => s.rise === 'ultra' || s.rarity === 'premium' || s.rarity === 'langka');
+        const highTier = unlockedItems.filter((s) => s.rise === 'ultra' || s.licenseType === 'licensed');
         if (highTier.length > 0) targetPool = highTier;
     }
 
@@ -1366,23 +1565,24 @@ export function generateCustomer({ playerLevel = 1, glassLevel = 0, ambienceLeve
     if (isVip) {
         template = target.rise === 'ultra'
             ? REQUEST_TEMPLATES.find((t) => t.type === 'ultra_slow')
-            : REQUEST_TEMPLATES.find((t) => t.type === 'scent_and_slow');
+            : REQUEST_TEMPLATES.find((t) => t.type === 'licensed_hunt');
     } else {
-        let candidates = ['scent_only', 'category_only', 'specific_item'];
+        let candidates = ['scent_only', 'size_request', 'specific_item'];
+        if (target.licenseType === 'licensed') candidates.push('licensed_hunt');
+        else candidates.push('common_budget');
         if (RISE_TIERS[target.rise].isSlowRising) {
             candidates.push('scent_and_slow', 'slow_and_category', 'any_slow');
         }
         if (target.rise === 'ultra') candidates.push('ultra_slow');
 
-        // Filter out the last 2 request types so every customer feels fresh!
         const freshCandidates = candidates.filter((t) => !recentTypes.includes(t));
         const pool = freshCandidates.length > 0 ? freshCandidates : candidates;
         const chosenType = pickRandom(pool);
 
         recentTypes.push(chosenType);
-        if (recentTypes.length > 2) recentTypes.shift();
+        if (recentTypes.length > 3) recentTypes.shift();
 
-        template = REQUEST_TEMPLATES.find((t) => t.type === chosenType) || REQUEST_TEMPLATES[1];
+        template = REQUEST_TEMPLATES.find((t) => t.type === chosenType) || REQUEST_TEMPLATES[0];
     }
 
     const req = template.build(target, profile);
@@ -1415,16 +1615,34 @@ export function evaluateMatch(customer, squishy) {
         checks++;
         if (squishy.id === c.itemId) {
             passed++;
-            reasons.push('Barang persis yang dicari!');
+            reasons.push('Barang persis yg diincer!');
         } else {
-            reasons.push('Bukan model yang ditanya');
+            reasons.push('Bukan model yg ditanya');
+        }
+    }
+    if (c.licenseType) {
+        checks++;
+        if (squishy.licenseType === c.licenseType) {
+            passed++;
+            reasons.push(c.licenseType === 'licensed' ? `Licensed ${BRANDS[squishy.brand].label} ori!` : 'Common pas di budget!');
+        } else {
+            reasons.push(c.licenseType === 'licensed' ? 'Maunya yg Licensed bermerk kak' : 'Kemahalan kak, maunya yg Common');
+        }
+    }
+    if (c.size) {
+        checks++;
+        if (squishy.size === c.size) {
+            passed++;
+            reasons.push(`Size ${SIZES[c.size].label} pas!`);
+        } else {
+            reasons.push(`Ini size ${SIZES[squishy.size].label}, bukan ${SIZES[c.size].label}`);
         }
     }
     if (c.scent) {
         checks++;
         if (squishy.scent === c.scent) {
             passed++;
-            reasons.push(`Wangi ${SCENTS[c.scent].label} cocok!`);
+            reasons.push(`Scent ${SCENTS[c.scent].label} cocok!`);
         } else {
             reasons.push(`Ini wangi ${SCENTS[squishy.scent].label}, bukan ${SCENTS[c.scent].label}`);
         }
@@ -1433,9 +1651,9 @@ export function evaluateMatch(customer, squishy) {
         checks++;
         if (squishy.category === c.category) {
             passed++;
-            reasons.push('Bentuknya sesuai!');
+            reasons.push('Modelnya sesuai!');
         } else {
-            reasons.push('Kategori bentuknya beda');
+            reasons.push('Kategorinya beda nih');
         }
     }
     if (c.slowRising) {
@@ -1444,28 +1662,28 @@ export function evaluateMatch(customer, squishy) {
             passed++;
             reasons.push('Empuk & Slow Rising!');
         } else {
-            reasons.push('Terlalu cepat balik, kurang slow rising');
+            reasons.push('Cepet banget baliknya, kurang slow-mo');
         }
     }
     if (c.ultraSlow) {
         checks++;
         if (squishy.rise === 'ultra') {
             passed++;
-            reasons.push('Ultra Slow Rising mantap!');
+            reasons.push('Ultra Slow Rising gila empuknya!');
         } else if (riseMeta.isSlowRising) {
             passed += 0.5;
-            reasons.push('Lumayan slow rising, walau belum Ultra');
+            reasons.push('Lumayan slow rising sih, tp blm Ultra');
         } else {
-            reasons.push('Bukan Ultra Slow Rising');
+            reasons.push('Bukan Ultra Slow Rising nih');
         }
     }
 
     const ratio = checks > 0 ? passed / checks : 1;
     if (ratio >= 0.99) {
-        return { grade: 'perfect', label: 'Pas Banget!', multiplier: 1.0, tipRatio: customer.isVip ? 0.35 : 0.2, reasons };
+        return { grade: 'perfect', label: 'Cocok Parah!', multiplier: 1.0, tipRatio: customer.isVip ? 0.35 : 0.2, reasons };
     }
     if (ratio >= 0.5) {
-        return { grade: 'partial', label: 'Lumayan Cocok', multiplier: 0.8, tipRatio: 0, reasons };
+        return { grade: 'partial', label: 'Lumayan Masuk', multiplier: 0.8, tipRatio: 0, reasons };
     }
-    return { grade: 'mismatch', label: 'Nggak Cocok', multiplier: 0, tipRatio: 0, reasons };
+    return { grade: 'mismatch', label: 'Zonk / Salah', multiplier: 0, tipRatio: 0, reasons };
 }

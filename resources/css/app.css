@@ -253,3 +253,28 @@ body {
 .pt-safe {
     padding-top: env(safe-area-inset-top, 0px);
 }
+
+/* Customer Holding & Squeezing Squishy Animation */
+.toy-customer-squeeze {
+    animation: customerToySquish 0.55s ease-in-out infinite alternate;
+    transform-origin: center bottom;
+}
+.hand-left-squeeze {
+    animation: handLeftSqueeze 0.55s ease-in-out infinite alternate;
+}
+.hand-right-squeeze {
+    animation: handRightSqueeze 0.55s ease-in-out infinite alternate;
+}
+
+@keyframes customerToySquish {
+    0% { transform: scaleX(1) scaleY(1); }
+    100% { transform: scaleX(1.18) scaleY(0.76) translateY(3px); }
+}
+@keyframes handLeftSqueeze {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(4px); }
+}
+@keyframes handRightSqueeze {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-4px); }
+}
