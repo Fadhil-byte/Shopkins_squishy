@@ -1164,99 +1164,178 @@ const CUSTOMER_PROFILES = [
     { name: 'Nadia', role: 'Anak SMA', hair: '#2B1E28', shirt: '#E86F92', skin: '#FAD3B8', style: 'bob' },
     { name: 'Raka', role: 'Mahasiswa', hair: '#211F29', shirt: '#4B83D8', skin: '#EDBC98', style: 'short' },
     { name: 'Ayu', role: 'Adik Kecil', hair: '#543025', shirt: '#4EB883', skin: '#FFE0C9', style: 'pigtails' },
-    { name: 'Bang Dimas', role: 'Kurir Istirahat', hair: '#1F1D24', shirt: '#EE6C2D', skin: '#E3AD86', style: 'cap' },
-    { name: 'Citra', role: 'Karyawan', hair: '#45283C', shirt: '#8C6BE8', skin: '#FADAC3', style: 'bun' },
-    { name: 'Sinta', role: 'Tetangga', hair: '#33201E', shirt: '#E05A5A', skin: '#F2C6A2', style: 'long' },
-    { name: 'Fajar', role: 'Pelajar', hair: '#3D2B20', shirt: '#3DAEC2', skin: '#FAD1B4', style: 'curly' },
+    { name: 'Bang Dimas', role: 'Driver Ojol', hair: '#1F1D24', shirt: '#16A34A', skin: '#E3AD86', style: 'cap' },
+    { name: 'Citra', role: 'Anak Magang', hair: '#45283C', shirt: '#8C6BE8', skin: '#FADAC3', style: 'bun' },
+    { name: 'Bu Sinta', role: 'Ibu Komplek', hair: '#33201E', shirt: '#E05A5A', skin: '#F2C6A2', style: 'long' },
+    { name: 'Fajar', role: 'Anak SMP', hair: '#3D2B20', shirt: '#3DAEC2', skin: '#FAD1B4', style: 'curly' },
+    { name: 'Mbak Ririn', role: 'Konten ASMR', hair: '#5A2D4A', shirt: '#F472B6', skin: '#FFE2D1', style: 'long' },
+    { name: 'Dito', role: 'Abis Ujian', hair: '#27272A', shirt: '#F59E0B', skin: '#EBC09C', style: 'short' },
+    { name: 'Tante Maya', role: 'Cari Kado', hair: '#4A2C2A', shirt: '#14B8A6', skin: '#FAD4BA', style: 'bob' },
+    { name: 'Pak Budi', role: 'Beliin Anak', hair: '#3B3B40', shirt: '#64748B', skin: '#E5B48E', style: 'short' },
     { name: 'Ci Clara', role: 'Kolektor Sultan', hair: '#5E314E', shirt: '#E5A93B', skin: '#FFE2CE', style: 'vip', isVip: true },
     { name: 'Ko Hendra', role: 'Pemburu Langka', hair: '#222F54', shirt: '#7A58D6', skin: '#F2C3A0', style: 'vip', isVip: true },
 ];
 
 const CATEGORY_LABELS = {
-    jajanan: 'model jajanan lokal',
-    kue: 'bentuk roti/kue',
-    hewan: 'karakter hewan lucu',
+    jajanan: 'model jajanan pasar/minuman',
+    kue: 'bentuk roti atau kue',
+    hewan: 'karakter hewan gemas',
     buah: 'bentuk buah segar',
     fantasi: 'model unik/fantasi',
 };
 
+function pickRandom(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+}
+
 const REQUEST_TEMPLATES = [
     {
         type: 'scent_and_slow',
-        build: (target) => ({
-            text: `Kak, cari yang wangi ${SCENTS[target.scent].label.toLowerCase()} sama slow rising dong!`,
-            criteria: { scent: target.scent, slowRising: true },
-            chips: [
-                { kind: 'scent', value: target.scent, label: `Wangi ${SCENTS[target.scent].label}` },
-                { kind: 'slow', value: true, label: 'Slow Rising' },
-            ],
-        }),
+        build: (target, profile) => {
+            const wangi = SCENTS[target.scent].label.toLowerCase();
+            const lines = [
+                `Kak, punya yang bau ${wangi} tapi baliknya pelan (slow rising) nggak?`,
+                `Lagi nyari squishy wangi ${wangi} yang pas dipencet nyokot lama gitu deh!`,
+                `Ada rekomendasi yang wangi ${wangi} dan empuk slow rising? Buat temen belajar nih.`,
+                `Pengen yang aromanya ${wangi} dong, asal jangan yang cepet banget baliknya ya!`,
+                `${profile.role === 'Driver Ojol' ? 'Abis narik seharian nih, ' : ''}cari yang wangi ${wangi} + slow rising dong biar rileks.`,
+                `Beli satu dong kak, syaratnya wangi ${wangi} sama harus slow rising ya!`,
+            ];
+            return {
+                text: pickRandom(lines),
+                criteria: { scent: target.scent, slowRising: true },
+                chips: [
+                    { kind: 'scent', value: target.scent, label: `Wangi ${SCENTS[target.scent].label}` },
+                    { kind: 'slow', value: true, label: 'Slow Rising' },
+                ],
+            };
+        },
     },
     {
         type: 'scent_only',
-        build: (target) => ({
-            text: `Ada squishy yang wangi ${SCENTS[target.scent].label.toLowerCase()} nggak kak? Pengen cium wanginya.`,
-            criteria: { scent: target.scent },
-            chips: [
-                { kind: 'scent', value: target.scent, label: `Wangi ${SCENTS[target.scent].label}` },
-            ],
-        }),
+        build: (target) => {
+            const wangi = SCENTS[target.scent].label.toLowerCase();
+            const lines = [
+                `Ada yang wangi ${wangi} nggak kak? Lagi ngidam cium bau ${wangi} soalnya.`,
+                `Kak, stok squishy aroma ${wangi} sebelah mana ya? Terserah bentuknya apa aja.`,
+                `Mau beli kado buat temen, dia suka banget sama wangi ${wangi}!`,
+                `Bebas model apa aja kak, yang penting pas dicium keluar wangi ${wangi}.`,
+                `Punya squishy rasa-rasa ${wangi} nggak? Pengen koleksi yang harum itu.`,
+                `Cari yang wanginya ${wangi} dong, mau dicium-cium sambil nonton drakor.`,
+            ];
+            return {
+                text: pickRandom(lines),
+                criteria: { scent: target.scent },
+                chips: [
+                    { kind: 'scent', value: target.scent, label: `Wangi ${SCENTS[target.scent].label}` },
+                ],
+            };
+        },
     },
     {
         type: 'category_only',
-        build: (target) => ({
-            text: `Lagi pengen koleksi squishy ${CATEGORY_LABELS[target.category]} nih kak, ada stoknya?`,
-            criteria: { category: target.category },
-            chips: [
-                { kind: 'category', value: target.category, label: CATEGORY_LABELS[target.category] },
-            ],
-        }),
+        build: (target) => {
+            const cat = CATEGORY_LABELS[target.category];
+            const lines = [
+                `Lagi pengen ngumpulin squishy ${cat} nih, ada yang lucu nggak?`,
+                `Kak, di rak ada ${cat}? Lagi bosen sama bentuk yang biasa.`,
+                `Adikku nitip dibeliin squishy ${cat}, bebas deh wangi apa aja.`,
+                `Mau liat yang ${cat} dong kak, kayaknya seru buat pajangan meja.`,
+                `Ada stok ${cat} nggak? Tadi lewat sini kayaknya ada yang gemes.`,
+            ];
+            return {
+                text: pickRandom(lines),
+                criteria: { category: target.category },
+                chips: [
+                    { kind: 'category', value: target.category, label: cat },
+                ],
+            };
+        },
     },
     {
         type: 'slow_and_category',
-        build: (target) => ({
-            text: `Beli squishy ${CATEGORY_LABELS[target.category]} dong kak, tapi wajib slow rising ya!`,
-            criteria: { category: target.category, slowRising: true },
-            chips: [
-                { kind: 'category', value: target.category, label: CATEGORY_LABELS[target.category] },
-                { kind: 'slow', value: true, label: 'Slow Rising' },
-            ],
-        }),
+        build: (target) => {
+            const cat = CATEGORY_LABELS[target.category];
+            const lines = [
+                `Nyari ${cat} yang beneran slow rising nih, buat diremes pas macet!`,
+                `Kak, ada ${cat} tapi busanya yang empuk slow rising nggak?`,
+                `Pengen ${cat} buat konten ASMR, wajib yang baliknya pelan ya kak!`,
+                `Lagi pengen banget ${cat}, tapi syaratnya harus slow rising biar puas pencetnya.`,
+                `Tolong ambilin ${cat} yang slow rising dong kak, mau langsung aku tes!`,
+            ];
+            return {
+                text: pickRandom(lines),
+                criteria: { category: target.category, slowRising: true },
+                chips: [
+                    { kind: 'category', value: target.category, label: cat },
+                    { kind: 'slow', value: true, label: 'Slow Rising' },
+                ],
+            };
+        },
     },
     {
         type: 'ultra_slow',
-        build: (target) => ({
-            text: `Cari yang Ultra Slow Rising wangi ${SCENTS[target.scent].label.toLowerCase()} kak, berani bayar lebih!`,
-            criteria: { ultraSlow: true, scent: target.scent },
-            chips: [
-                { kind: 'ultra', value: true, label: 'Ultra Slow Rising' },
-                { kind: 'scent', value: target.scent, label: `Wangi ${SCENTS[target.scent].label}` },
-            ],
-        }),
+        build: (target) => {
+            const wangi = SCENTS[target.scent].label.toLowerCase();
+            const lines = [
+                `Kak, ada yang kelas Ultra Slow Rising wangi ${wangi}? Berani bayar mahal nih!`,
+                `Butuh yang Ultra Slow Rising aroma ${wangi} buat direcord video ASMR!`,
+                `Cari yang baliknya paling lama (Ultra Slow) + wangi ${wangi} ya kak.`,
+                `Koleksiku kurang yang Ultra Slow Rising wangi ${wangi} nih, di sini jual?`,
+            ];
+            return {
+                text: pickRandom(lines),
+                criteria: { ultraSlow: true, scent: target.scent },
+                chips: [
+                    { kind: 'ultra', value: true, label: 'Ultra Slow Rising' },
+                    { kind: 'scent', value: target.scent, label: `Wangi ${SCENTS[target.scent].label}` },
+                ],
+            };
+        },
     },
     {
         type: 'specific_item',
-        build: (target) => ({
-            text: `Kak, stok ${target.name} ada? Boleh dites cubit atau giling dulu nggak?`,
-            criteria: { itemId: target.id },
-            chips: [
-                { kind: 'item', value: target.id, label: target.name },
-            ],
-        }),
+        build: (target) => {
+            const lines = [
+                `Kak, ${target.name} masih ada stok? Tadi temenku pamer beli di sini!`,
+                `Dari rumah udah ngincer ${target.name} nih, boleh tes remas bentar nggak?`,
+                `Spill ${target.name} dong kak! Katanya empuk banget ya?`,
+                `Nitip beli ${target.name} satu ya kak, jangan sampai kehabisan!`,
+                `Eh ada ${target.name}! Boleh aku coba cubit atau giling dulu sebelum bayar?`,
+                `Katanya di lapak ini ${target.name}-nya bagus ya? Coba lihat dong!`,
+            ];
+            return {
+                text: pickRandom(lines),
+                criteria: { itemId: target.id },
+                chips: [
+                    { kind: 'item', value: target.id, label: target.name },
+                ],
+            };
+        },
     },
     {
         type: 'any_slow',
-        build: () => ({
-            text: `Lagi penat nih kak, cari squishy apa aja yang penting empuk slow rising buat dipencet-pencet!`,
-            criteria: { slowRising: true },
-            chips: [
-                { kind: 'slow', value: true, label: 'Wajib Slow Rising' },
-            ],
-        }),
+        build: () => {
+            const lines = [
+                `Abis pusing nugas nih kak, bebas squishy apa aja asal beneran slow rising!`,
+                `Lagi butuh pelampiasan buat diremes-remas, yang penting slow rising ya.`,
+                `Terserah wangi & bentuknya kak, pokoknya harus empuk slow rising!`,
+                `Ada squishy yang baliknya pelan? Mau buat anti-stres di meja kerja.`,
+                `Pilihin satu dong kak yang paling slow rising di lapak ini!`,
+            ];
+            return {
+                text: pickRandom(lines),
+                criteria: { slowRising: true },
+                chips: [
+                    { kind: 'slow', value: true, label: 'Wajib Slow Rising' },
+                ],
+            };
+        },
     },
 ];
 
 let customerSeq = 1;
+const recentTypes = [];
 
 export function generateCustomer({ playerLevel = 1, glassLevel = 0, ambienceLevel = 0, stockedIds = [] }) {
     const unlockedItems = SQUISHY_CATALOG.filter((item) => item.unlockLevel <= playerLevel);
@@ -1265,12 +1344,10 @@ export function generateCustomer({ playerLevel = 1, glassLevel = 0, ambienceLeve
 
     const regularProfiles = CUSTOMER_PROFILES.filter((p) => !p.isVip);
     const vipProfiles = CUSTOMER_PROFILES.filter((p) => p.isVip);
-    const profile = isVip
-        ? vipProfiles[Math.floor(Math.random() * vipProfiles.length)]
-        : regularProfiles[Math.floor(Math.random() * regularProfiles.length)];
+    const profile = isVip ? pickRandom(vipProfiles) : pickRandom(regularProfiles);
 
     let targetPool = unlockedItems;
-    if (stockedIds.length > 0 && Math.random() < 0.7) {
+    if (stockedIds.length > 0 && Math.random() < 0.72) {
         const stockedCatalog = stockedIds.map((id) => getSquishyById(id));
         if (isVip) {
             const premiumStocked = stockedCatalog.filter((s) => s.rise === 'ultra' || s.rise === 'slow');
@@ -1283,7 +1360,7 @@ export function generateCustomer({ playerLevel = 1, glassLevel = 0, ambienceLeve
         if (highTier.length > 0) targetPool = highTier;
     }
 
-    const target = targetPool[Math.floor(Math.random() * targetPool.length)] || unlockedItems[0];
+    const target = pickRandom(targetPool) || unlockedItems[0];
 
     let template;
     if (isVip) {
@@ -1291,16 +1368,24 @@ export function generateCustomer({ playerLevel = 1, glassLevel = 0, ambienceLeve
             ? REQUEST_TEMPLATES.find((t) => t.type === 'ultra_slow')
             : REQUEST_TEMPLATES.find((t) => t.type === 'scent_and_slow');
     } else {
-        const candidates = ['scent_only', 'category_only', 'specific_item'];
+        let candidates = ['scent_only', 'category_only', 'specific_item'];
         if (RISE_TIERS[target.rise].isSlowRising) {
-            candidates.push('scent_and_slow', 'scent_and_slow', 'slow_and_category', 'any_slow');
+            candidates.push('scent_and_slow', 'slow_and_category', 'any_slow');
         }
         if (target.rise === 'ultra') candidates.push('ultra_slow');
-        const chosenType = candidates[Math.floor(Math.random() * candidates.length)];
+
+        // Filter out the last 2 request types so every customer feels fresh!
+        const freshCandidates = candidates.filter((t) => !recentTypes.includes(t));
+        const pool = freshCandidates.length > 0 ? freshCandidates : candidates;
+        const chosenType = pickRandom(pool);
+
+        recentTypes.push(chosenType);
+        if (recentTypes.length > 2) recentTypes.shift();
+
         template = REQUEST_TEMPLATES.find((t) => t.type === chosenType) || REQUEST_TEMPLATES[1];
     }
 
-    const req = template.build(target);
+    const req = template.build(target, profile);
     const basePatience = isVip ? 60 : 50;
     const patienceMultiplier = 1 + (AMBIENCE_LEVELS[ambienceLevel]?.patienceBonus || 0);
     const maxPatience = Math.round(basePatience * patienceMultiplier);
