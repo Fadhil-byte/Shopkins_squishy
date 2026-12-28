@@ -39,7 +39,7 @@ function getOrCreatePlayerKey() {
 
 function createInitialState() {
     return {
-        shopName: 'Blue Pop-Up Booth',
+        shopName: 'Shopkins Squishy',
         coins: 135,
         xp: 0,
         day: 1,
@@ -1038,7 +1038,7 @@ export class ShopkinsSquishyGame {
             if (this.state.coins < cost) return this._notEnoughCoins(cost);
             this.state.coins -= cost;
             this.state.upgrades.shopLevel = next.level;
-            this.state.shopName = next.name;
+            this.state.shopName = 'Shopkins Squishy';
             this._syncShelfCapacities();
             successMsg = `Upgraded to ${next.name} (${next.slots} slots)!`;
         } else if (key === 'glassLevel') {
@@ -1241,7 +1241,7 @@ export class ShopkinsSquishyGame {
         const lvl = this._getPlayerLevelInfo();
         const unlockedCount = SQUISHY_CATALOG.filter((s) => s.unlockLevel <= lvl.level).length;
 
-        this.el.shopNameBadge.textContent = shopSpec.name;
+        this.el.shopNameBadge.textContent = 'Shopkins Squishy';
         this.el.playerLevelBadge.textContent = `Lv.${lvl.level}`;
         if (this.el.xpBar) this.el.xpBar.style.width = `${lvl.progressPct}%`;
         if (this.el.xpText) {
@@ -1345,20 +1345,6 @@ export class ShopkinsSquishyGame {
         const pct = Math.max(0, Math.min(100, (selected.patience / selected.maxPatience) * 100));
         const barColor = pct < 28 ? '#DC2626' : pct < 55 ? '#F59E0B' : '#2563EB';
 
-        const chipsHtml = selected.chips.map((ch) => {
-            if (ch.kind === 'scent') {
-                const s = SCENTS[ch.value];
-                return `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md" style="background:${s.softBg};color:${s.textColor}">${ch.label}</span>`;
-            }
-            if (ch.kind === 'ultra' || ch.kind === 'licensed') {
-                return `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-[#EDE9FE] text-[#5B21B6]">${ch.label}</span>`;
-            }
-            if (ch.kind === 'size') {
-                return `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-[#E0F2FE] text-[#0369A1]">${ch.label}</span>`;
-            }
-            return `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-[#DBEAFE] text-[#1E40AF]">${ch.label}</span>`;
-        }).join('');
-
         this.el.activeCustomerStage.innerHTML = `
             <div class="customer-bob flex-none -mb-1">
                 ${renderStandingCustomerSvg(selected.avatar, pct / 100, selected.isVip)}
@@ -1374,7 +1360,6 @@ export class ShopkinsSquishyGame {
                 <p class="text-xs sm:text-[13.5px] font-semibold text-[#0F172A] leading-snug mt-1">
                     "${selected.requestText}"
                 </p>
-                <div class="flex flex-wrap gap-1.5 mt-2">${chipsHtml}</div>
                 <div class="mt-2 h-1.5 w-full bg-[#E2E8F0] rounded-full overflow-hidden">
                     <div data-patience-bar="${selected.uid}" class="h-full rounded-full transition-[width] duration-200" style="width:${pct}%;background:${barColor}"></div>
                 </div>

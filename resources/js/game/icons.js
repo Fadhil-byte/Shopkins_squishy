@@ -130,7 +130,7 @@ export function renderShopBackdropSvg(shopLevel = 1, dayProgress = 30) {
 
             <!-- Neon Blue Signboard -->
             <rect x="65" y="48" width="205" height="86" rx="10" fill="#0F172A" stroke="#60A5FA" stroke-width="4"/>
-            <text x="167" y="83" text-anchor="middle" fill="#EFF6FF" font-size="15" font-weight="800" font-family="sans-serif">SKY BLUE KIOSK</text>
+            <text x="167" y="83" text-anchor="middle" fill="#EFF6FF" font-size="14" font-weight="800" font-family="sans-serif">SHOPKINS SQUISHY</text>
             <text x="167" y="106" text-anchor="middle" fill="#38BDF8" font-size="11" font-weight="700" font-family="sans-serif">Licensed &amp; Slow Rising</text>
 
             <!-- Boutique Display Window -->
@@ -192,7 +192,7 @@ export function renderShopBackdropSvg(shopLevel = 1, dayProgress = 30) {
 
         <!-- Illuminated Sapphire Flagship Sign -->
         <rect x="235" y="34" width="330" height="66" rx="14" fill="#0B132B" stroke="#38BDF8" stroke-width="3.5"/>
-        <text x="400" y="64" text-anchor="middle" fill="#EFF6FF" font-size="17" font-weight="800" font-family="sans-serif" letter-spacing="1.5">SAPPHIRE SQUISHY STORE</text>
+        <text x="400" y="64" text-anchor="middle" fill="#EFF6FF" font-size="17" font-weight="800" font-family="sans-serif" letter-spacing="1.5">SHOPKINS SQUISHY</text>
         <text x="400" y="84" text-anchor="middle" fill="#38BDF8" font-size="10.5" font-weight="700" font-family="sans-serif">OFFICIAL LICENSED &amp; MARVEL GALLERY</text>
     </svg>`;
 }

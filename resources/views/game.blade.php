@@ -32,7 +32,7 @@
                     <span class="inline-block px-3 py-1 rounded-full bg-[#DBEAFE] text-[#1D4ED8] text-[11px] font-extrabold tracking-wider uppercase">
                         50 Boutique &amp; Marvel Squishies • ASMR
                     </span>
-                    <h1 class="font-display text-3xl font-bold text-[#0F172A] mt-2 tracking-tight">BLUE SQUISHY SHOP</h1>
+                    <h1 class="font-display text-3xl font-bold text-[#0F172A] mt-2 tracking-tight">SHOPKINS SQUISHY</h1>
                     <p class="text-xs sm:text-sm text-[#475569] mt-1.5 leading-relaxed">
                         Collect <strong>iBloom, Puni Maru, Sanrio &amp; Marvel Avengers</strong> squishies! Test 8 ASMR squish styles, level up from customers, and upgrade your blue boutique!
                     </p>
@@ -116,7 +116,7 @@
                     </div>
                     <div class="min-w-0">
                         <div class="flex items-center gap-1.5">
-                            <h2 id="hud-shop-name" class="font-extrabold text-xs sm:text-sm text-white truncate">Blue Pop-Up Booth</h2>
+                            <h2 id="hud-shop-name" class="font-extrabold text-xs sm:text-sm text-white truncate">Shopkins Squishy</h2>
                             <span class="hidden sm:inline-flex items-center gap-0.5 text-xs font-bold text-[#FBBF24]">
                                 ★ <span id="hud-reputation">1.0</span>
                             </span>
