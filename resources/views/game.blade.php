@@ -146,7 +146,12 @@
                 </div>
 
                 <!-- Right HUD Controls -->
-                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+                    <button id="btn-toggle-pause" type="button" title="Pause / Resume Game"
+                        class="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl text-[10.5px] sm:text-[11px] font-extrabold border border-[#3B82F6] bg-[#1E3A8A] text-white hover:bg-[#2563EB] cursor-pointer">
+                        <span>Pause</span>
+                    </button>
+
                     <button id="btn-end-day-now" type="button" title="Close Shop Early"
                         class="inline-flex px-2 sm:px-2.5 py-1.5 rounded-xl text-[10.5px] sm:text-[11px] font-extrabold border border-[#1E3A8A] bg-[#1E293B] text-[#BFDBFE] hover:bg-[#1E3A8A] cursor-pointer">
                         End Day
@@ -192,6 +197,19 @@
                 </div>
 
                 <div id="active-customer-stage" class="absolute inset-x-0 bottom-0 z-10 px-3 sm:px-6 flex items-end justify-center gap-2 sm:gap-4"></div>
+
+                <!-- PAUSE OVERLAY OVER SHOP SCENE -->
+                <div id="shop-paused-overlay" class="hidden absolute inset-0 z-20 bg-[#0B132B]/75 backdrop-blur-xs flex items-center justify-center p-4">
+                    <div class="bg-[#F8FBFF] border-2 border-[#2563EB] rounded-2xl px-5 py-4 text-center max-w-xs w-full shadow-xl">
+                        <div class="text-[10px] font-extrabold uppercase tracking-widest text-[#2563EB]">Shop Paused</div>
+                        <h3 class="font-display font-bold text-lg text-[#0F172A] mt-0.5">Time &amp; Buyers Frozen</h3>
+                        <p class="text-[11px] font-semibold text-[#475569] mt-1">You can still browse Catalog, Upgrades, or test Squishies while paused.</p>
+                        <button id="btn-resume-shop" type="button"
+                            class="btn-tactile btn-primary-blue w-full mt-3 py-2.5 px-4 rounded-xl text-xs font-extrabold cursor-pointer">
+                            Resume Shop
+                        </button>
+                    </div>
+                </div>
             </div>
 
             <!-- 3. BLUE BOUTIQUE COUNTER LIP & RACK FILTER BAR -->

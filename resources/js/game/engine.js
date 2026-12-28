@@ -7,10 +7,14 @@ import {
     PLAYER_LEVELS,
     RISE_TIERS,
     SCENTS,
+    SCENT_BAR_LEVELS,
     SHOP_LEVELS,
     SIZES,
     SQUISHY_CATALOG,
+    SQUISH_BENCH_LEVELS,
     SQUISH_MODES,
+    SUPPLIER_VIP_LEVELS,
+    VIP_LOUNGE_LEVELS,
     evaluateMatch,
     generateCustomer,
     generateDailyMissions,
@@ -70,6 +74,10 @@ function createInitialState() {
             glassLevel: 1,
             autoCashierLevel: 0,
             ambienceLevel: 0,
+            vipLoungeLevel: 0,
+            squishBenchLevel: 0,
+            supplierVipLevel: 0,
+            scentBarLevel: 0,
         },
         inventory: {
             cinnamoroll_cloud: 1,
@@ -108,6 +116,7 @@ export class ShopkinsSquishyGame {
         this.state = createInitialState();
         this.hasExistingSave = false;
         this.isStarted = false;
+        this.isPaused = false;
 
         this.customers = [];
         this.selectedCustomerUid = null;
@@ -209,6 +218,9 @@ export class ShopkinsSquishyGame {
             day: document.getElementById('hud-day'),
             clock: document.getElementById('hud-clock'),
             phoneClock: document.getElementById('phone-clock'),
+            pauseBtn: document.getElementById('btn-toggle-pause'),
+            pausedOverlay: document.getElementById('shop-paused-overlay'),
+            resumeBtn: document.getElementById('btn-resume-shop'),
             soundBtn: document.getElementById('btn-toggle-sound'),
             saveStatus: document.getElementById('hud-save-status'),
             resetBtn: document.getElementById('btn-reset-game'),
@@ -306,6 +318,7 @@ export class ShopkinsSquishyGame {
     }
 
     _triggerEndOfDay() {
+        this.isPaused = false;
         this.state.dayClosed = true;
         this.state.dayProgress = 100;
         this.customers = [];
@@ -383,6 +396,8 @@ export class ShopkinsSquishyGame {
             audioEngine.playPop(1.12);
             this.openMissionsModal();
         });
+        this.el.pauseBtn?.addEventListener('click', () => this.togglePause());
+        this.el.resumeBtn?.addEventListener('click', () => this.togglePause(false));
         this.el.missionsCloseBtn?.addEventListener('click', () => this.closeMissionsModal());
         this.el.dailyMissionsModal?.addEventListener('click', (e) => {
             if (e.target === this.el.dailyMissionsModal) this.closeMissionsModal();
@@ -416,6 +431,7 @@ export class ShopkinsSquishyGame {
                 return;
             }
             this.state = createInitialState();
+            this.isPaused = false;
             this.customers = [];
             this.selectedCustomerUid = null;
             this.autoCashierProgress = 0;
@@ -699,7 +715,7 @@ export class ShopkinsSquishyGame {
     }
 
     _tick(dt) {
-        if (!this.isStarted || this.state.dayClosed) return;
+        if (!this.isStarted || this.state.dayClosed || this.isPaused) return;
         const inSquishModal = !this.el.squishModal.classList.contains('hidden');
         if (inSquishModal) return;
 
@@ -790,6 +806,7 @@ export class ShopkinsSquishyGame {
             playerLevel: lvl,
             glassLevel: this.state.upgrades.glassLevel,
             ambienceLevel: this.state.upgrades.ambienceLevel,
+            vipLoungeLevel: this.state.upgrades.vipLoungeLevel || 0,
             stockedIds,
             dailyEventId: this.state.dailyEventId,
         });
@@ -928,28 +945,32 @@ export class ShopkinsSquishyGame {
         const shopSpec = SHOP_LEVELS[this.state.upgrades.shopLevel - 1];
         const glassSpec = GLASS_CASE_LEVELS[this.state.upgrades.glassLevel];
         const cashierSpec = AUTO_CASHIER_LEVELS[this.state.upgrades.autoCashierLevel];
+        const vipSpec = VIP_LOUNGE_LEVELS[this.state.upgrades.vipLoungeLevel || 0];
+        const benchSpec = SQUISH_BENCH_LEVELS[this.state.upgrades.squishBenchLevel || 0];
+        const scentSpec = SCENT_BAR_LEVELS[this.state.upgrades.scentBarLevel || 0];
         const eventSpec = getDailyEventById(this.state.dailyEventId);
 
         let price = squishy.sellPrice * evalResult.multiplier;
-        price *= 1 + (shopSpec?.priceBonus || 0);
+        price *= 1 + (shopSpec?.priceBonus || 0) + (scentSpec?.saleBonus || 0);
         if (zone === 'glass') price *= 1 + (glassSpec?.priceBonus || 0.35) + (eventSpec.glassBonusExtra || 0);
         if (squishy.category === 'hero' && eventSpec.heroPriceBonus) price *= 1 + eventSpec.heroPriceBonus;
         if (squishy.licenseType === 'licensed' && eventSpec.licensedPriceBonus) price *= 1 + eventSpec.licensedPriceBonus;
-        if (customer.isVip) price *= 1.35;
+        if (customer.isVip) price *= 1.35 + (vipSpec?.vipPriceBonus || 0);
 
         let tip = Math.round(price * evalResult.tipRatio);
         if (!byAutoCashier) {
             if (slot.multiStyleDemo) {
-                tip += Math.round(price * (0.28 + (eventSpec.squishTipExtra || 0)));
+                tip += Math.round(price * (0.28 + (eventSpec.squishTipExtra || 0) + (benchSpec?.squishTipBonus || 0)));
             } else if (slot.squishedDemo) {
-                tip += Math.round(price * (0.15 + (eventSpec.squishTipExtra || 0)));
+                tip += Math.round(price * (0.15 + (eventSpec.squishTipExtra || 0) + (benchSpec?.squishTipBonus || 0)));
             }
         }
         if (byAutoCashier && cashierSpec?.tipBonus) tip += Math.round(price * cashierSpec.tipBonus);
 
-        let earnedXp = (evalResult.grade === 'perfect' ? 14 : 8) + (eventSpec.xpBonusPerSale || 0);
+        let earnedXp = (evalResult.grade === 'perfect' ? 14 : 8) + (eventSpec.xpBonusPerSale || 0) + (scentSpec?.xpBonus || 0);
         if (customer.isVip) earnedXp += 8;
         if (slot.multiStyleDemo && !byAutoCashier) earnedXp += 4;
+        if ((slot.squishedDemo || slot.multiStyleDemo) && !byAutoCashier) earnedXp += (benchSpec?.squishXpBonus || 0);
 
         if (evalResult.grade === 'perfect') {
             this.state.combo += 1;
@@ -1041,10 +1062,20 @@ export class ShopkinsSquishyGame {
 
     _getEffectiveBuyPrice(squishy) {
         const eventSpec = getDailyEventById(this.state.dailyEventId);
-        if (eventSpec.supplierDiscount > 0) {
-            return Math.max(10, Math.round(squishy.buyPrice * (1 - eventSpec.supplierDiscount)));
+        const supplierSpec = SUPPLIER_VIP_LEVELS[this.state.upgrades.supplierVipLevel || 0];
+        const totalDiscount = (eventSpec.supplierDiscount || 0) + (supplierSpec?.discount || 0);
+        if (totalDiscount > 0) {
+            return Math.max(8, Math.round(squishy.buyPrice * Math.max(0.5, 1 - totalDiscount)));
         }
         return squishy.buyPrice;
+    }
+
+    togglePause(forceState = null) {
+        if (!this.isStarted || this.state.dayClosed) return;
+        this.isPaused = forceState !== null ? Boolean(forceState) : !this.isPaused;
+        audioEngine.playPop(this.isPaused ? 0.9 : 1.2);
+        this._renderHud();
+        this._showToast(this.isPaused ? 'Game paused.' : 'Shop resumed!', 'info');
     }
 
     _syncDailyMissionsProgress(notifyOnComplete = false) {
@@ -1175,9 +1206,35 @@ export class ShopkinsSquishyGame {
         }
 
         this.state.coins -= totalCost;
-        this.state.inventory[itemId] = (this.state.inventory[itemId] || 0) + qty;
-        audioEngine.playPop(1.2);
-        this._showToast(`Ordered ${qty}× ${squishy.name} to Stock!`, 'success');
+        let placedDisplay = 0;
+        let toStock = 0;
+
+        for (let i = 0; i < qty; i++) {
+            const mainIdx = this.state.shelves.findIndex((s) => s === null);
+            if (mainIdx !== -1) {
+                this.state.shelves[mainIdx] = { itemId, squishedDemo: false, multiStyleDemo: false };
+                placedDisplay++;
+                continue;
+            }
+            const glassIdx = this.state.glassShelves.findIndex((s) => s === null);
+            if (glassIdx !== -1) {
+                this.state.glassShelves[glassIdx] = { itemId, squishedDemo: false, multiStyleDemo: false };
+                placedDisplay++;
+                continue;
+            }
+            this.state.inventory[itemId] = (this.state.inventory[itemId] || 0) + 1;
+            toStock++;
+        }
+
+        audioEngine.playPop(placedDisplay > 0 ? 1.25 : 1.08);
+        if (placedDisplay > 0 && toStock === 0) {
+            this._showToast(`Bought ${qty}× ${squishy.name} — placed directly on showcase!`, 'success');
+        } else if (placedDisplay > 0 && toStock > 0) {
+            this._showToast(`Placed ${placedDisplay}× on showcase & ${toStock}× in Stock (display full)!`, 'success');
+        } else {
+            this._showToast(`Display full! ${qty}× ${squishy.name} stored in Stock.`, 'info');
+        }
+
         this.renderAll();
         this._scheduleSave();
     }
@@ -1282,6 +1339,38 @@ export class ShopkinsSquishyGame {
             this.state.coins -= cost;
             this.state.upgrades.ambienceLevel = next.level;
             successMsg = `${next.name} installed!`;
+        } else if (key === 'vipLoungeLevel') {
+            const next = VIP_LOUNGE_LEVELS[(this.state.upgrades.vipLoungeLevel || 0) + 1];
+            if (!next) return;
+            cost = next.cost;
+            if (this.state.coins < cost) return this._notEnoughCoins(cost);
+            this.state.coins -= cost;
+            this.state.upgrades.vipLoungeLevel = next.level;
+            successMsg = `${next.name} opened for VIPs!`;
+        } else if (key === 'squishBenchLevel') {
+            const next = SQUISH_BENCH_LEVELS[(this.state.upgrades.squishBenchLevel || 0) + 1];
+            if (!next) return;
+            cost = next.cost;
+            if (this.state.coins < cost) return this._notEnoughCoins(cost);
+            this.state.coins -= cost;
+            this.state.upgrades.squishBenchLevel = next.level;
+            successMsg = `${next.name} ready for ASMR squish tips!`;
+        } else if (key === 'supplierVipLevel') {
+            const next = SUPPLIER_VIP_LEVELS[(this.state.upgrades.supplierVipLevel || 0) + 1];
+            if (!next) return;
+            cost = next.cost;
+            if (this.state.coins < cost) return this._notEnoughCoins(cost);
+            this.state.coins -= cost;
+            this.state.upgrades.supplierVipLevel = next.level;
+            successMsg = `${next.name} active (-${Math.round(next.discount * 100)}% Catalog prices)!`;
+        } else if (key === 'scentBarLevel') {
+            const next = SCENT_BAR_LEVELS[(this.state.upgrades.scentBarLevel || 0) + 1];
+            if (!next) return;
+            cost = next.cost;
+            if (this.state.coins < cost) return this._notEnoughCoins(cost);
+            this.state.coins -= cost;
+            this.state.upgrades.scentBarLevel = next.level;
+            successMsg = `${next.name} upgraded! (+Coins & XP every sale!)`;
         }
 
         audioEngine.playUpgradeChime();
@@ -1475,9 +1564,21 @@ export class ShopkinsSquishyGame {
 
         this.el.reputation.textContent = this.state.reputation.toFixed(1);
         this.el.day.textContent = `Day ${this.state.day}`;
-        this.el.clock.textContent = this.state.dayClosed ? 'CLOSED' : this._formatGameClock(':');
+        this.el.clock.textContent = this.state.dayClosed ? 'CLOSED' : this.isPaused ? 'PAUSED' : this._formatGameClock(':');
         if (this.el.phoneClock) this.el.phoneClock.textContent = this._formatGameClock('.');
         this.el.saveStatus.textContent = this.saveStatus;
+
+        if (this.el.pauseBtn) {
+            this.el.pauseBtn.innerHTML = this.isPaused
+                ? `${ICONS.play}<span>Resume</span>`
+                : `${ICONS.pause}<span class="hidden sm:inline">Pause</span>`;
+            this.el.pauseBtn.className = this.isPaused
+                ? 'inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl text-[10.5px] sm:text-[11px] font-extrabold border border-[#F59E0B] bg-[#F59E0B] text-[#0F172A] cursor-pointer'
+                : 'inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl text-[10.5px] sm:text-[11px] font-extrabold border border-[#3B82F6] bg-[#1E3A8A] text-white hover:bg-[#2563EB] cursor-pointer';
+        }
+        if (this.el.pausedOverlay) {
+            this.el.pausedOverlay.classList.toggle('hidden', !this.isPaused);
+        }
 
         if (this.el.comboWrap) {
             this.el.comboWrap.classList.toggle('hidden', this.state.combo < 2);
@@ -1942,6 +2043,7 @@ export class ShopkinsSquishyGame {
             const unlocked = sq.unlockLevel <= lvlInfo.level;
             const unitCost = this._getEffectiveBuyPrice(sq);
             const hasDiscount = unitCost < sq.buyPrice;
+            const discountPct = hasDiscount ? Math.round((1 - unitCost / sq.buyPrice) * 100) : 0;
             const canBuy1 = unlocked && this.state.coins >= unitCost;
             const canBuy3 = unlocked && this.state.coins >= unitCost * 3;
             const ownedCount = this.state.inventory[sq.id] || 0;
@@ -1964,7 +2066,7 @@ export class ShopkinsSquishyGame {
                                 <span class="text-[10px] font-bold px-1.5 py-0.5 rounded" style="background:${rise.badgeBg};color:${rise.badgeText}">${rise.shortLabel}</span>
                             </div>
                             <div class="flex items-center justify-between text-[11px] mt-1.5">
-                                <span class="text-[#64748B]">Cost: <strong class="text-[#0F172A]">${unitCost}</strong>${hasDiscount ? ` <span class="line-through text-[10px] opacity-60">${sq.buyPrice}</span> <span class="px-1 rounded bg-[#CFFAFE] text-[#0E7490] text-[9px] font-extrabold">-20%</span>` : ''}</span>
+                                <span class="text-[#64748B]">Cost: <strong class="text-[#0F172A]">${unitCost}</strong>${hasDiscount ? ` <span class="line-through text-[10px] opacity-60">${sq.buyPrice}</span> <span class="px-1 rounded bg-[#CFFAFE] text-[#0E7490] text-[9px] font-extrabold">-${discountPct}%</span>` : ''}</span>
                                 <span class="text-[#2563EB] font-extrabold">Sell ~${sq.sellPrice}</span>
                             </div>
                         </div>
@@ -2008,6 +2110,10 @@ export class ShopkinsSquishyGame {
         const nextGlass = GLASS_CASE_LEVELS[u.glassLevel + 1];
         const nextCashier = AUTO_CASHIER_LEVELS[u.autoCashierLevel + 1];
         const nextAmbience = AMBIENCE_LEVELS[u.ambienceLevel + 1];
+        const nextVip = VIP_LOUNGE_LEVELS[(u.vipLoungeLevel || 0) + 1];
+        const nextBench = SQUISH_BENCH_LEVELS[(u.squishBenchLevel || 0) + 1];
+        const nextSupplierVip = SUPPLIER_VIP_LEVELS[(u.supplierVipLevel || 0) + 1];
+        const nextScentBar = SCENT_BAR_LEVELS[(u.scentBarLevel || 0) + 1];
 
         return [
             {
@@ -2038,10 +2144,54 @@ export class ShopkinsSquishyGame {
                 accentBg: 'bg-indigo-100 text-indigo-700',
                 category: 'Auto-Cashier',
                 currentLabel: u.autoCashierLevel === 0 ? 'None' : `Lv.${u.autoCashierLevel}`,
-                nextTitle: nextCashier ? nextCashier.name : 'Smart POS Pro Active',
-                nextDesc: nextCashier ? nextCashier.subtitle : 'Serving buyers automatically at max speed!',
+                nextTitle: nextCashier ? nextCashier.name : 'AI Master Cashier Active',
+                nextDesc: nextCashier ? nextCashier.subtitle : 'Lightning auto-serve every 2.2s + 25% tip!',
                 cost: nextCashier ? nextCashier.cost : 0,
                 maxed: !nextCashier,
+            },
+            {
+                key: 'vipLoungeLevel',
+                icon: ICONS.crown,
+                accentBg: 'bg-amber-100 text-amber-700',
+                category: 'VIP Collector Club',
+                currentLabel: (u.vipLoungeLevel || 0) === 0 ? 'None' : `Lv.${u.vipLoungeLevel}`,
+                nextTitle: nextVip ? nextVip.name : 'Diamond Celebrity Suite Active',
+                nextDesc: nextVip ? nextVip.subtitle : '+35% VIP chance & VIPs pay +65% extra!',
+                cost: nextVip ? nextVip.cost : 0,
+                maxed: !nextVip,
+            },
+            {
+                key: 'squishBenchLevel',
+                icon: ICONS.sparkle,
+                accentBg: 'bg-blue-100 text-blue-700',
+                category: 'ASMR Squish Station',
+                currentLabel: (u.squishBenchLevel || 0) === 0 ? 'Basic' : `Lv.${u.squishBenchLevel}`,
+                nextTitle: nextBench ? nextBench.name : 'Viral ASMR Studio Booth Active',
+                nextDesc: nextBench ? nextBench.subtitle : '+42% Squish Test tips & +8 Bonus XP!',
+                cost: nextBench ? nextBench.cost : 0,
+                maxed: !nextBench,
+            },
+            {
+                key: 'supplierVipLevel',
+                icon: ICONS.tag,
+                accentBg: 'bg-teal-100 text-teal-700',
+                category: 'Wholesale VIP Card',
+                currentLabel: (u.supplierVipLevel || 0) === 0 ? 'Standard' : `Lv.${u.supplierVipLevel}`,
+                nextTitle: nextSupplierVip ? nextSupplierVip.name : 'Gold Factory Direct Active',
+                nextDesc: nextSupplierVip ? nextSupplierVip.subtitle : 'Permanent 25% OFF all 50 Catalog items!',
+                cost: nextSupplierVip ? nextSupplierVip.cost : 0,
+                maxed: !nextSupplierVip,
+            },
+            {
+                key: 'scentBarLevel',
+                icon: ICONS.gift,
+                accentBg: 'bg-violet-100 text-violet-700',
+                category: 'Aroma & Gift Wrap',
+                currentLabel: (u.scentBarLevel || 0) === 0 ? 'Basic' : `Lv.${u.scentBarLevel}`,
+                nextTitle: nextScentBar ? nextScentBar.name : 'Luxury Gift Box Bar Active',
+                nextDesc: nextScentBar ? nextScentBar.subtitle : '+28% sell price & +10 Bonus XP per sale!',
+                cost: nextScentBar ? nextScentBar.cost : 0,
+                maxed: !nextScentBar,
             },
             {
                 key: 'ambienceLevel',
@@ -2049,8 +2199,8 @@ export class ShopkinsSquishyGame {
                 accentBg: 'bg-cyan-100 text-cyan-700',
                 category: 'Boutique Decor',
                 currentLabel: `Lv.${u.ambienceLevel}`,
-                nextTitle: nextAmbience ? nextAmbience.name : 'Full Boutique Ambience',
-                nextDesc: nextAmbience ? nextAmbience.subtitle : 'Max buyer patience & faster star growth!',
+                nextTitle: nextAmbience ? nextAmbience.name : 'Sapphire Lounge & Mist Active',
+                nextDesc: nextAmbience ? nextAmbience.subtitle : '+85% buyer patience & +50% faster arrivals!',
                 cost: nextAmbience ? nextAmbience.cost : 0,
                 maxed: !nextAmbience,
             },

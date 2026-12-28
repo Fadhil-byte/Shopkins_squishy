@@ -1326,12 +1326,49 @@ export const AUTO_CASHIER_LEVELS = [
         tipBonus: 0.15,
         cost: 780,
     },
+    {
+        level: 3,
+        name: 'AI Master Cashier',
+        subtitle: 'Lightning auto-serve every 2.2s + 25% bonus tip',
+        intervalSec: 2.2,
+        tipBonus: 0.25,
+        cost: 1450,
+    },
 ];
 
 export const AMBIENCE_LEVELS = [
     { level: 0, name: 'Basic', patienceBonus: 0, spawnSpeedup: 0, cost: 0 },
     { level: 1, name: 'Blue Neon Sign & AC', subtitle: 'Buyers wait +25% longer & arrive more often', patienceBonus: 0.25, spawnSpeedup: 0.2, cost: 140 },
     { level: 2, name: 'Scent Diffuser & Music', subtitle: 'Buyer patience +55% & faster star rating growth', patienceBonus: 0.55, spawnSpeedup: 0.35, cost: 420 },
+    { level: 3, name: 'Sapphire Lounge & Mist', subtitle: 'Buyer patience +85% & +50% faster buyer flow', patienceBonus: 0.85, spawnSpeedup: 0.5, cost: 860 },
+];
+
+export const VIP_LOUNGE_LEVELS = [
+    { level: 0, name: 'Standard Counter', vipChanceBonus: 0, vipPriceBonus: 0, cost: 0 },
+    { level: 1, name: 'VIP Ribbon Counter', subtitle: '+12% VIP buyer chance & VIPs pay +20% more', vipChanceBonus: 0.12, vipPriceBonus: 0.2, cost: 190 },
+    { level: 2, name: 'Blue Velvet VIP Lounge', subtitle: '+22% VIP buyer chance & VIPs pay +40% more', vipChanceBonus: 0.22, vipPriceBonus: 0.4, cost: 460 },
+    { level: 3, name: 'Diamond Celebrity Suite', subtitle: '+35% VIP buyer chance & VIPs pay +65% more', vipChanceBonus: 0.35, vipPriceBonus: 0.65, cost: 920 },
+];
+
+export const SQUISH_BENCH_LEVELS = [
+    { level: 0, name: 'Starter Tray', squishTipBonus: 0, squishXpBonus: 0, cost: 0 },
+    { level: 1, name: 'Crystal Squish Mat', subtitle: 'Squish Test ASMR tips boosted +12%', squishTipBonus: 0.12, squishXpBonus: 0, cost: 150 },
+    { level: 2, name: 'Studio Condenser Mic', subtitle: 'Squish Test ASMR tips +25% & +4 XP per test sale', squishTipBonus: 0.25, squishXpBonus: 4, cost: 390 },
+    { level: 3, name: 'Viral ASMR Studio Booth', subtitle: 'Squish Test ASMR tips +42% & +8 XP per test sale', squishTipBonus: 0.42, squishXpBonus: 8, cost: 840 },
+];
+
+export const SUPPLIER_VIP_LEVELS = [
+    { level: 0, name: 'Regular Buyer', discount: 0, cost: 0 },
+    { level: 1, name: 'Bronze Reseller Card', subtitle: 'Permanent 10% OFF all Catalog squishies', discount: 0.1, cost: 220 },
+    { level: 2, name: 'Silver Wholesaler Pass', subtitle: 'Permanent 18% OFF all Catalog squishies', discount: 0.18, cost: 520 },
+    { level: 3, name: 'Gold Factory Direct', subtitle: 'Permanent 25% OFF all Catalog squishies', discount: 0.25, cost: 980 },
+];
+
+export const SCENT_BAR_LEVELS = [
+    { level: 0, name: 'Simple Bag', saleBonus: 0, xpBonus: 0, cost: 0 },
+    { level: 1, name: 'Pastel Ribbon Bar', subtitle: '+8% sell price & +3 Bonus XP on every sale', saleBonus: 0.08, xpBonus: 3, cost: 170 },
+    { level: 2, name: 'Vanilla Scent Mist', subtitle: '+16% sell price & +6 Bonus XP on every sale', saleBonus: 0.16, xpBonus: 6, cost: 430 },
+    { level: 3, name: 'Luxury Gift Box Bar', subtitle: '+28% sell price & +10 Bonus XP on every sale', saleBonus: 0.28, xpBonus: 10, cost: 880 },
 ];
 
 // EXACT 19 BUYER NAMES REQUESTED — NO "Kak/Mbak/Bang/Ci/Ko" PREFIXES!
@@ -1518,11 +1555,14 @@ let customerSeq = 1;
 const recentTypes = [];
 const recentNames = [];
 
-export function generateCustomer({ playerLevel = 1, glassLevel = 0, ambienceLevel = 0, stockedIds = [], dailyEventId = 'sunny_boutique' }) {
+export function generateCustomer({ playerLevel = 1, glassLevel = 0, ambienceLevel = 0, vipLoungeLevel = 0, stockedIds = [], dailyEventId = 'sunny_boutique' }) {
     const unlockedItems = SQUISHY_CATALOG.filter((item) => item.unlockLevel <= playerLevel);
     const eventSpec = getDailyEventById(dailyEventId);
-    const vipChance = 0.08 + (GLASS_CASE_LEVELS[glassLevel]?.vipChanceBonus || 0) + (eventSpec.vipChanceExtra || 0);
-    const wantVip = Math.random() < vipChance && (playerLevel >= 2 || glassLevel >= 1);
+    const vipChance = 0.08
+        + (GLASS_CASE_LEVELS[glassLevel]?.vipChanceBonus || 0)
+        + (VIP_LOUNGE_LEVELS[vipLoungeLevel]?.vipChanceBonus || 0)
+        + (eventSpec.vipChanceExtra || 0);
+    const wantVip = Math.random() < vipChance && (playerLevel >= 2 || glassLevel >= 1 || vipLoungeLevel >= 1);
 
     const availableProfiles = CUSTOMER_PROFILES.filter((p) => !recentNames.includes(p.name));
     const poolProfiles = availableProfiles.length > 0 ? availableProfiles : CUSTOMER_PROFILES;

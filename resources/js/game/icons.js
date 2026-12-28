@@ -57,6 +57,26 @@ export const ICONS = {
         <path d="M7 4h10v5a5 5 0 0 1-10 0V4z" stroke="currentColor" stroke-width="1.9"/>
         <path d="M7 6H4.5a1.5 1.5 0 0 0-1.5 1.5V9a3 3 0 0 0 3 3h1M17 6h2.5A1.5 1.5 0 0 1 21 7.5V9a3 3 0 0 1-3 3h-1M12 14v4M8.5 20h7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
     </svg>`,
+    crown: `<svg viewBox="0 0 24 24" fill="none" class="w-4 h-4 shrink-0" aria-hidden="true">
+        <path d="M3.5 17.5L5.2 7.5l5 4.2L12 6l1.8 5.7 5-4.2 1.7 10H3.5z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M4.5 20h15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>`,
+    tag: `<svg viewBox="0 0 24 24" fill="none" class="w-4 h-4 shrink-0" aria-hidden="true">
+        <path d="M3.5 12V4.5H11l9 9-7.5 7.5-9-9z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+        <circle cx="8" cy="8.5" r="1.2" fill="currentColor"/>
+    </svg>`,
+    gift: `<svg viewBox="0 0 24 24" fill="none" class="w-4 h-4 shrink-0" aria-hidden="true">
+        <rect x="3.5" y="9" width="17" height="4" rx="1" stroke="currentColor" stroke-width="1.8"/>
+        <path d="M5 13v7h14v-7M12 9v11" stroke="currentColor" stroke-width="1.8"/>
+        <path d="M12 9c-1.8 0-3.5-1.2-3.5-2.6S9.7 4 11 4.5C11.7 4.8 12 6 12 9zm0 0c1.8 0 3.5-1.2 3.5-2.6S14.3 4 13 4.5C12.3 4.8 12 6 12 9z" stroke="currentColor" stroke-width="1.6"/>
+    </svg>`,
+    pause: `<svg viewBox="0 0 24 24" fill="none" class="w-3.5 h-3.5 shrink-0" aria-hidden="true">
+        <rect x="6" y="5" width="4" height="14" rx="1.2" fill="currentColor"/>
+        <rect x="14" y="5" width="4" height="14" rx="1.2" fill="currentColor"/>
+    </svg>`,
+    play: `<svg viewBox="0 0 24 24" fill="none" class="w-3.5 h-3.5 shrink-0" aria-hidden="true">
+        <path d="M7 5.5l11 6.5-11 6.5V5.5z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+    </svg>`,
 };
 
 // Atmosphere SVG Overlay per Daily Shop Event (Rainy, Sunny Rays, Marvel Bunting, VIP Spotlights, Balloons, Flash Sale)
