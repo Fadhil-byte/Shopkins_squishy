@@ -86,7 +86,7 @@
                     <div class="bg-white border border-[#BFDBFE] rounded-xl p-3">
                         <div class="flex items-center justify-between text-xs font-extrabold text-[#0F172A]">
                             <span id="day-end-level-label">Level 1 — Starter Boutique</span>
-                            <span id="day-end-xp-label" class="text-[#2563EB]">0/45 XP</span>
+                            <span id="day-end-xp-label" class="text-[#2563EB]">0/120 XP</span>
                         </div>
                         <div class="mt-1.5 h-2.5 bg-[#DBEAFE] rounded-full overflow-hidden">
                             <div id="day-end-xp-bar" class="h-full bg-[#2563EB] rounded-full transition-[width] duration-300" style="width: 0%"></div>
@@ -138,7 +138,7 @@
                                 <div class="w-14 h-1.5 bg-[#1E293B] rounded-full overflow-hidden">
                                     <div id="hud-xp-bar" class="h-full bg-[#38BDF8] rounded-full transition-[width] duration-200" style="width: 0%"></div>
                                 </div>
-                                <span id="hud-xp-text" class="text-[10px]">0/45</span>
+                                <span id="hud-xp-text" class="text-[10px]">0/120</span>
                             </div>
                             <span id="hud-combo-wrap" class="hidden text-[#FDE047] font-extrabold">• Combo <span id="hud-combo">0×</span></span>
                         </div>
@@ -299,7 +299,7 @@
                     <div class="min-w-0">
                         <div class="font-extrabold text-sm text-[#0F172A] truncate leading-tight">BlueSquish Supplier</div>
                         <div class="text-[11px] text-[#2563EB] font-semibold flex items-center gap-1">
-                            <span id="phone-level-badge">Lv.1 • 8/50 Unlocked</span>
+                            <span id="phone-level-badge">Lv.1 • 4/50 Unlocked</span>
                             <span class="text-[#94A3B8]">•</span>
                             <span class="text-[#64748B]">Coins: <strong id="phone-coins" class="text-[#B45309]">125</strong></span>
                         </div>

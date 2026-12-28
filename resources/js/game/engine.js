@@ -33,7 +33,7 @@ import {
 } from './icons';
 import { SquishTestController, getSquishyThumbnail } from './squishRenderer';
 
-const STORAGE_KEY = 'shopkins_squishy_blue_v4';
+const STORAGE_KEY = 'shopkins_squishy_blue_v5';
 const PLAYER_KEY_STORAGE = 'shopkins_squishy_player_key';
 
 function getOrCreatePlayerKey() {
@@ -79,15 +79,11 @@ function createInitialState() {
             supplierVipLevel: 0,
             scentBarLevel: 0,
         },
-        inventory: {
-            cinnamoroll_cloud: 1,
-            maru_donut_strawberry: 1,
-            pao_kucing_matcha: 1,
-        },
+        inventory: {},
         shelves: [
-            { itemId: 'roti_stroberi', squishedDemo: false, multiStyleDemo: false },
-            { itemId: 'ironman_helmet', squishedDemo: false, multiStyleDemo: false },
             { itemId: 'blueberry_bun', squishedDemo: false, multiStyleDemo: false },
+            { itemId: 'donat_vanilla', squishedDemo: false, multiStyleDemo: false },
+            { itemId: 'cupcake_cokelat', squishedDemo: false, multiStyleDemo: false },
             null,
             null,
             null,
@@ -284,7 +280,7 @@ export class ShopkinsSquishyGame {
             this.el.startSaveSummary.innerHTML = `Saved Shop: <strong>${shopSpec.name}</strong> • Lv.${lvl.level} • Day ${this.state.day} • <strong>${this.state.coins.toLocaleString('en-US')} Coins</strong>`;
             this.el.btnStartPlay.textContent = `CONTINUE DAY ${this.state.day}`;
         } else {
-            this.el.startSaveSummary.innerHTML = `Start with <strong>135 Coins</strong> &amp; 5 squishies (including Spider-Man &amp; Iron Man!).`;
+            this.el.startSaveSummary.innerHTML = `Start with <strong>135 Coins</strong> &amp; 4 Starter Squishies (including Spider-Man!). Reach Lv.20 to unlock all 50!`;
             this.el.btnStartPlay.textContent = 'OPEN SHOP NOW';
         }
     }
@@ -529,6 +525,18 @@ export class ShopkinsSquishyGame {
                 this._renderCustomers();
                 this._renderShelves();
                 this._renderGlassCase();
+            }
+        });
+
+        this.el.activeCustomerStage.addEventListener('click', (e) => {
+            const quickPlace = e.target.closest('[data-quick-place]');
+            if (quickPlace) {
+                this._placeInventoryItem(quickPlace.dataset.quickPlace, 'main');
+                return;
+            }
+            const quickBuy = e.target.closest('[data-quick-buy]');
+            if (quickBuy) {
+                this._buyFromSupplier(quickBuy.dataset.quickBuy, 1);
             }
         });
 
@@ -814,10 +822,10 @@ export class ShopkinsSquishyGame {
         if (isInitial && this.state.stats.totalSold === 0) {
             customer.name = 'Aura';
             customer.isVip = false;
-            customer.requestText = 'Mau Puni Maru Strawberry Cream Donut-nya satu ya.';
-            customer.criteria = { itemId: 'roti_stroberi' };
+            customer.requestText = 'Mau Blueberry Milk Bun-nya satu ya.';
+            customer.criteria = { itemId: 'blueberry_bun' };
             customer.chips = [
-                { kind: 'item', value: 'roti_stroberi', label: 'Strawberry Cream Donut' },
+                { kind: 'item', value: 'blueberry_bun', label: 'Blueberry Milk Bun' },
             ];
         }
 
@@ -1678,6 +1686,29 @@ export class ShopkinsSquishyGame {
         if (!selected) return;
         const pct = Math.max(0, Math.min(100, (selected.patience / selected.maxPatience) * 100));
         const barColor = pct < 28 ? '#DC2626' : pct < 55 ? '#F59E0B' : '#2563EB';
+        const quickOpt = this._findQuickFulfillOption(selected);
+
+        let quickActionHtml = '';
+        if (!quickOpt.readyOnDisplay) {
+            if (quickOpt.inStockItem) {
+                quickActionHtml = `
+                    <button type="button" data-quick-place="${quickOpt.inStockItem.id}"
+                        class="btn-tactile btn-primary-blue mt-2 w-full py-1.5 px-2.5 rounded-lg text-[11px] font-extrabold cursor-pointer flex items-center justify-center gap-1">
+                        <span>Place from Stock: ${quickOpt.inStockItem.name}</span>
+                    </button>
+                `;
+            } else if (quickOpt.catalogItem) {
+                const canAfford = this.state.coins >= quickOpt.unitCost;
+                const unlocked = quickOpt.catalogItem.unlockLevel <= this._getPlayerLevelInfo().level;
+                quickActionHtml = `
+                    <button type="button" data-quick-buy="${quickOpt.catalogItem.id}" ${(!canAfford || !unlocked) ? 'disabled' : ''}
+                        class="btn-tactile btn-primary-blue mt-2 w-full py-1.5 px-2.5 rounded-lg text-[11px] font-extrabold disabled:opacity-45 cursor-pointer flex items-center justify-between gap-2">
+                        <span class="truncate">+ Quick Buy: ${quickOpt.catalogItem.name}</span>
+                        <span class="px-1.5 py-0.5 rounded bg-white/20 shrink-0">${quickOpt.unitCost} Coins</span>
+                    </button>
+                `;
+            }
+        }
 
         this.el.activeCustomerStage.innerHTML = `
             <div class="customer-bob flex-none -mb-1">
@@ -1689,16 +1720,58 @@ export class ShopkinsSquishyGame {
                         ${selected.isVip ? `<span class="px-1.5 py-0.5 rounded bg-[#F5B82E] text-[#3B2100] text-[10px] font-extrabold uppercase">VIP</span>` : ''}
                         <span class="font-extrabold text-xs sm:text-sm text-[#0F172A] truncate">${selected.name}</span>
                     </div>
-                    <span class="text-[10px] font-extrabold text-[#1D4ED8] bg-[#EFF6FF] px-2 py-0.5 rounded-md shrink-0">Tap Give ↓</span>
+                    ${quickOpt.readyOnDisplay
+                        ? `<span class="text-[10px] font-extrabold text-[#1D4ED8] bg-[#EFF6FF] px-2 py-0.5 rounded-md shrink-0">Tap Give ↓</span>`
+                        : `<span class="text-[10px] font-extrabold text-[#B45309] bg-[#FEF3C7] px-2 py-0.5 rounded-md shrink-0">Not on Display</span>`
+                    }
                 </div>
                 <p class="text-xs sm:text-[13.5px] font-semibold text-[#0F172A] leading-snug mt-1">
                     "${selected.requestText}"
                 </p>
+                ${quickActionHtml}
                 <div class="mt-2 h-1.5 w-full bg-[#E2E8F0] rounded-full overflow-hidden">
                     <div data-patience-bar="${selected.uid}" class="h-full rounded-full transition-[width] duration-200" style="width:${pct}%;background:${barColor}"></div>
                 </div>
             </div>
         `;
+    }
+
+    _findQuickFulfillOption(customer) {
+        const displayed = [...this.state.shelves, ...this.state.glassShelves].filter(Boolean);
+        const hasMatchOnDisplay = displayed.some(
+            (slot) => evaluateMatch(customer, getSquishyById(slot.itemId)).grade === 'perfect'
+        );
+        if (hasMatchOnDisplay) return { readyOnDisplay: true };
+
+        for (const [itemId, qty] of Object.entries(this.state.inventory || {})) {
+            if (qty > 0) {
+                const sq = getSquishyById(itemId);
+                if (evaluateMatch(customer, sq).grade === 'perfect') {
+                    return { readyOnDisplay: false, inStockItem: sq };
+                }
+            }
+        }
+
+        const playerLvl = this._getPlayerLevelInfo().level;
+        if (customer.criteria?.itemId) {
+            const exact = getSquishyById(customer.criteria.itemId);
+            return {
+                readyOnDisplay: false,
+                catalogItem: exact,
+                unitCost: this._getEffectiveBuyPrice(exact),
+            };
+        }
+
+        const matchingUnlocked = SQUISHY_CATALOG
+            .filter((sq) => sq.unlockLevel <= playerLvl && evaluateMatch(customer, sq).grade === 'perfect')
+            .sort((a, b) => this._getEffectiveBuyPrice(a) - this._getEffectiveBuyPrice(b));
+
+        const pick = matchingUnlocked[0] || null;
+        return {
+            readyOnDisplay: false,
+            catalogItem: pick,
+            unitCost: pick ? this._getEffectiveBuyPrice(pick) : 0,
+        };
     }
 
     _renderAutoCashierWidget() {
