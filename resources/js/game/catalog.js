@@ -1518,9 +1518,10 @@ let customerSeq = 1;
 const recentTypes = [];
 const recentNames = [];
 
-export function generateCustomer({ playerLevel = 1, glassLevel = 0, ambienceLevel = 0, stockedIds = [] }) {
+export function generateCustomer({ playerLevel = 1, glassLevel = 0, ambienceLevel = 0, stockedIds = [], dailyEventId = 'sunny_boutique' }) {
     const unlockedItems = SQUISHY_CATALOG.filter((item) => item.unlockLevel <= playerLevel);
-    const vipChance = 0.08 + (GLASS_CASE_LEVELS[glassLevel]?.vipChanceBonus || 0);
+    const eventSpec = getDailyEventById(dailyEventId);
+    const vipChance = 0.08 + (GLASS_CASE_LEVELS[glassLevel]?.vipChanceBonus || 0) + (eventSpec.vipChanceExtra || 0);
     const wantVip = Math.random() < vipChance && (playerLevel >= 2 || glassLevel >= 1);
 
     const availableProfiles = CUSTOMER_PROFILES.filter((p) => !recentNames.includes(p.name));
@@ -1538,12 +1539,18 @@ export function generateCustomer({ playerLevel = 1, glassLevel = 0, ambienceLeve
         if (isVip) {
             const premiumStocked = stockedCatalog.filter((s) => s.rise === 'ultra' || s.licenseType === 'licensed');
             targetPool = premiumStocked.length > 0 ? premiumStocked : stockedCatalog;
+        } else if (dailyEventId === 'marvel_day') {
+            const heroStocked = stockedCatalog.filter((s) => s.category === 'hero');
+            targetPool = heroStocked.length > 0 && Math.random() < 0.65 ? heroStocked : stockedCatalog;
         } else {
             targetPool = stockedCatalog;
         }
     } else if (isVip) {
         const highTier = unlockedItems.filter((s) => s.rise === 'ultra' || s.licenseType === 'licensed');
         if (highTier.length > 0) targetPool = highTier;
+    } else if (dailyEventId === 'marvel_day') {
+        const heroUnlocked = unlockedItems.filter((s) => s.category === 'hero');
+        if (heroUnlocked.length > 0 && Math.random() < 0.6) targetPool = heroUnlocked;
     }
 
     const target = pickRandom(targetPool) || unlockedItems[0];
@@ -1553,6 +1560,9 @@ export function generateCustomer({ playerLevel = 1, glassLevel = 0, ambienceLeve
     if (target.licenseType === 'licensed') candidates.push('brand_request', 'specific_item');
     if (RISE_TIERS[target.rise].isSlowRising) candidates.push('scent_and_slow');
     if (target.rise === 'ultra') candidates.push('ultra_slow');
+    if (dailyEventId === 'rainy_asmr' && RISE_TIERS[target.rise].isSlowRising) {
+        candidates.push('scent_and_slow', 'ultra_slow');
+    }
 
     const freshCandidates = candidates.filter((t) => !recentTypes.includes(t));
     const chosenType = pickRandom(freshCandidates.length > 0 ? freshCandidates : candidates);
@@ -1564,7 +1574,7 @@ export function generateCustomer({ playerLevel = 1, glassLevel = 0, ambienceLeve
     const req = template.build(target, profile);
 
     const basePatience = isVip ? 60 : 50;
-    const patienceMultiplier = 1 + (AMBIENCE_LEVELS[ambienceLevel]?.patienceBonus || 0);
+    const patienceMultiplier = 1 + (AMBIENCE_LEVELS[ambienceLevel]?.patienceBonus || 0) + (eventSpec.patienceExtra || 0);
     const maxPatience = Math.round(basePatience * patienceMultiplier);
 
     return {
@@ -1671,4 +1681,250 @@ export function evaluateMatch(customer, squishy) {
         return { grade: 'partial', label: 'Close Match', multiplier: 0.8, tipRatio: 0, reasons };
     }
     return { grade: 'mismatch', label: 'Wrong Item', multiplier: 0, tipRatio: 0, reasons };
+}
+
+// ==================== DAILY SHOP EVENTS & ATMOSPHERE VARIATIONS ====================
+export const DAILY_EVENTS = [
+    {
+        id: 'sunny_boutique',
+        name: 'Sunny Morning',
+        atmosphereLabel: 'Bright Sky & Sunbeams',
+        shortBadge: 'Sunny Sky',
+        badgeBg: '#DBEAFE',
+        badgeText: '#1D4ED8',
+        bonusSummary: '+15% Glass Showcase sell price all day!',
+        heroPriceBonus: 0,
+        glassBonusExtra: 0.15,
+        licensedPriceBonus: 0,
+        vipChanceExtra: 0,
+        patienceExtra: 0,
+        squishTipExtra: 0,
+        supplierDiscount: 0,
+        spawnSpeedMult: 1,
+        xpBonusPerSale: 0,
+    },
+    {
+        id: 'marvel_day',
+        name: 'Marvel Fan Fest',
+        atmosphereLabel: 'Hero Bunting & Star Banner',
+        shortBadge: 'Marvel Fest +25%',
+        badgeBg: '#FEE2E2',
+        badgeText: '#B91C1C',
+        bonusSummary: 'Marvel Hero squishies sell for +25% Coins & fans visit more often!',
+        heroPriceBonus: 0.25,
+        glassBonusExtra: 0,
+        licensedPriceBonus: 0,
+        vipChanceExtra: 0.08,
+        patienceExtra: 0,
+        squishTipExtra: 0,
+        supplierDiscount: 0,
+        spawnSpeedMult: 0.95,
+        xpBonusPerSale: 2,
+    },
+    {
+        id: 'rainy_asmr',
+        name: 'Cozy Rainy ASMR',
+        atmosphereLabel: 'Gentle Drizzle & Cool Window',
+        shortBadge: 'Rainy ASMR',
+        badgeBg: '#E0F2FE',
+        badgeText: '#0369A1',
+        bonusSummary: '+25% buyer patience & +15% extra Squish Test ASMR tip!',
+        heroPriceBonus: 0,
+        glassBonusExtra: 0,
+        licensedPriceBonus: 0,
+        vipChanceExtra: 0,
+        patienceExtra: 0.25,
+        squishTipExtra: 0.15,
+        supplierDiscount: 0,
+        spawnSpeedMult: 1.05,
+        xpBonusPerSale: 2,
+    },
+    {
+        id: 'vip_gala',
+        name: 'Sapphire VIP Gala',
+        atmosphereLabel: 'Golden Spotlights & Velvet Glow',
+        shortBadge: 'VIP Gala',
+        badgeBg: '#FEF3C7',
+        badgeText: '#92400E',
+        bonusSummary: '+25% VIP collector chance & +15% Licensed squishy price!',
+        heroPriceBonus: 0,
+        glassBonusExtra: 0.1,
+        licensedPriceBonus: 0.15,
+        vipChanceExtra: 0.25,
+        patienceExtra: 0,
+        squishTipExtra: 0,
+        supplierDiscount: 0,
+        spawnSpeedMult: 1,
+        xpBonusPerSale: 3,
+    },
+    {
+        id: 'weekend_rush',
+        name: 'Weekend Crowd Rush',
+        atmosphereLabel: 'Party Balloons & Festive Blue Sky',
+        shortBadge: 'Busy Rush +XP',
+        badgeBg: '#EDE9FE',
+        badgeText: '#5B21B6',
+        bonusSummary: 'Buyers arrive 25% faster & every sale gives +5 Bonus XP!',
+        heroPriceBonus: 0,
+        glassBonusExtra: 0,
+        licensedPriceBonus: 0,
+        vipChanceExtra: 0.05,
+        patienceExtra: 0,
+        squishTipExtra: 0,
+        supplierDiscount: 0,
+        spawnSpeedMult: 0.75,
+        xpBonusPerSale: 5,
+    },
+    {
+        id: 'flash_sale',
+        name: 'Supplier Flash Sale',
+        atmosphereLabel: 'Cyan Promo Streamers',
+        shortBadge: 'Catalog -20%',
+        badgeBg: '#CFFAFE',
+        badgeText: '#0E7490',
+        bonusSummary: 'All 50 squishies in Catalog are 20% OFF today! Stock up now!',
+        heroPriceBonus: 0,
+        glassBonusExtra: 0,
+        licensedPriceBonus: 0,
+        vipChanceExtra: 0,
+        patienceExtra: 0,
+        squishTipExtra: 0,
+        supplierDiscount: 0.2,
+        spawnSpeedMult: 1,
+        xpBonusPerSale: 0,
+    },
+];
+
+export function getDailyEventById(id) {
+    return DAILY_EVENTS.find((e) => e.id === id) || DAILY_EVENTS[0];
+}
+
+export function pickDailyEvent(day = 1, prevEventId = null) {
+    if (day === 1) return DAILY_EVENTS[0];
+    const pool = DAILY_EVENTS.filter((e) => e.id !== prevEventId);
+    return pool[(day * 3 + Math.floor(Math.random() * pool.length)) % pool.length] || DAILY_EVENTS[0];
+}
+
+// ==================== DAILY MISSIONS (QUESTS) ====================
+export const DAILY_MISSION_POOL = [
+    {
+        id: 'serve_buyers',
+        title: 'Friendly Boutique Host',
+        descTemplate: 'Serve {target} buyers today',
+        metric: 'sold',
+        baseTarget: 3,
+        maxTarget: 7,
+        rewardCoins: 65,
+        rewardXp: 20,
+    },
+    {
+        id: 'perfect_matches',
+        title: 'Spot-On Recommender',
+        descTemplate: 'Score {target} Perfect Matches today',
+        metric: 'perfect',
+        baseTarget: 2,
+        maxTarget: 5,
+        rewardCoins: 85,
+        rewardXp: 25,
+    },
+    {
+        id: 'squish_tests',
+        title: 'ASMR Squish Tester',
+        descTemplate: 'Do {target} ASMR Squish Tests today',
+        metric: 'squishTests',
+        baseTarget: 2,
+        maxTarget: 5,
+        rewardCoins: 55,
+        rewardXp: 18,
+    },
+    {
+        id: 'sell_heroes',
+        title: 'Marvel Avengers Fan Club',
+        descTemplate: 'Sell {target} Marvel Hero squishies today',
+        metric: 'heroSold',
+        baseTarget: 1,
+        maxTarget: 3,
+        rewardCoins: 95,
+        rewardXp: 28,
+    },
+    {
+        id: 'sell_licensed',
+        title: 'Licensed Collector Pick',
+        descTemplate: 'Sell {target} Licensed brand squishies today',
+        metric: 'licensedSold',
+        baseTarget: 2,
+        maxTarget: 4,
+        rewardCoins: 90,
+        rewardXp: 25,
+    },
+    {
+        id: 'sell_glass',
+        title: 'Crystal Glass Curator',
+        descTemplate: 'Sell {target} items from Glass Showcase',
+        metric: 'glassSold',
+        baseTarget: 1,
+        maxTarget: 4,
+        rewardCoins: 85,
+        rewardXp: 22,
+    },
+    {
+        id: 'combo_streak',
+        title: 'Combo Streak Master',
+        descTemplate: 'Reach a {target}x combo streak today',
+        metric: 'bestCombo',
+        baseTarget: 2,
+        maxTarget: 4,
+        rewardCoins: 100,
+        rewardXp: 30,
+    },
+    {
+        id: 'sell_slow',
+        title: 'Slow-Rising Specialist',
+        descTemplate: 'Sell {target} Slow-Rising or Ultra squishies',
+        metric: 'slowSold',
+        baseTarget: 2,
+        maxTarget: 5,
+        rewardCoins: 75,
+        rewardXp: 22,
+    },
+];
+
+export function generateDailyMissions(day = 1, eventId = 'sunny_boutique') {
+    const scaleBoost = Math.min(2, Math.floor((day - 1) / 3));
+    const pool = [...DAILY_MISSION_POOL];
+
+    const preferredIds = [];
+    if (eventId === 'marvel_day') preferredIds.push('sell_heroes');
+    if (eventId === 'rainy_asmr') preferredIds.push('squish_tests', 'sell_slow');
+    if (eventId === 'vip_gala') preferredIds.push('sell_licensed', 'sell_glass');
+    if (eventId === 'weekend_rush') preferredIds.push('serve_buyers', 'combo_streak');
+
+    const picked = [];
+    preferredIds.forEach((pid) => {
+        if (picked.length < 3) {
+            const tpl = pool.find((p) => p.id === pid);
+            if (tpl) picked.push(tpl);
+        }
+    });
+
+    const remaining = pool.filter((p) => !picked.some((x) => x.id === p.id));
+    while (picked.length < 3 && remaining.length > 0) {
+        const idx = Math.floor(Math.random() * remaining.length);
+        picked.push(remaining.splice(idx, 1)[0]);
+    }
+
+    return picked.map((tpl) => {
+        const target = Math.min(tpl.maxTarget, tpl.baseTarget + scaleBoost);
+        return {
+            id: tpl.id,
+            title: tpl.title,
+            description: tpl.descTemplate.replace('{target}', String(target)),
+            metric: tpl.metric,
+            target,
+            progress: 0,
+            rewardCoins: tpl.rewardCoins + scaleBoost * 15,
+            rewardXp: tpl.rewardXp + scaleBoost * 5,
+            claimed: false,
+        };
+    });
 }

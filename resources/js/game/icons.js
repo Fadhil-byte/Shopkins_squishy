@@ -49,16 +49,91 @@ export const ICONS = {
     check: `<svg viewBox="0 0 24 24" fill="none" class="w-4 h-4 shrink-0" aria-hidden="true">
         <path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>`,
+    calendar: `<svg viewBox="0 0 24 24" fill="none" class="w-4 h-4 shrink-0" aria-hidden="true">
+        <rect x="3.5" y="5" width="17" height="15.5" rx="3" stroke="currentColor" stroke-width="1.9"/>
+        <path d="M8 3.2v3.6M16 3.2v3.6M3.5 9.5h17" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+    </svg>`,
+    trophy: `<svg viewBox="0 0 24 24" fill="none" class="w-4 h-4 shrink-0" aria-hidden="true">
+        <path d="M7 4h10v5a5 5 0 0 1-10 0V4z" stroke="currentColor" stroke-width="1.9"/>
+        <path d="M7 6H4.5a1.5 1.5 0 0 0-1.5 1.5V9a3 3 0 0 0 3 3h1M17 6h2.5A1.5 1.5 0 0 1 21 7.5V9a3 3 0 0 1-3 3h-1M12 14v4M8.5 20h7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+    </svg>`,
 };
 
-// Illustrated BLUE Boutique Shop Environment (Levels 1..4)
-export function renderShopBackdropSvg(shopLevel = 1, dayProgress = 30) {
+// Atmosphere SVG Overlay per Daily Shop Event (Rainy, Sunny Rays, Marvel Bunting, VIP Spotlights, Balloons, Flash Sale)
+function renderAtmosphereOverlay(eventId = 'sunny_boutique') {
+    if (eventId === 'rainy_asmr') {
+        const drops = [60, 125, 195, 260, 330, 410, 485, 560, 640, 725, 95, 230, 370, 520, 680];
+        return `
+            <rect width="800" height="280" fill="#1E3A8A" opacity="0.22"/>
+            <g class="atm-rain-layer" stroke="#BAE6FD" stroke-width="1.8" stroke-linecap="round" opacity="0.55">
+                ${drops.map((x, idx) => {
+                    const y = (idx % 3) * 65 + 15;
+                    return `<line x1="${x}" y1="${y}" x2="${x - 14}" y2="${y + 34}"/>`;
+                }).join('')}
+            </g>
+        `;
+    }
+    if (eventId === 'marvel_day') {
+        const flags = Array.from({ length: 12 }).map((_, i) => {
+            const x = 45 + i * 60;
+            const c = i % 3 === 0 ? '#EF4444' : i % 3 === 1 ? '#2563EB' : '#FACC15';
+            return `<polygon points="${x},36 ${x + 42},36 ${x + 21},62" fill="${c}" opacity="0.88" stroke="#0F172A" stroke-width="1.2"/>`;
+        }).join('');
+        return `
+            <path d="M30 36 Q400 54 770 36" stroke="#F8FAFC" stroke-width="2" fill="none" opacity="0.7"/>
+            ${flags}
+            <polygon points="96,86 101,98 114,98 104,105 108,118 96,110 84,118 88,105 78,98 91,98" fill="#FACC15" opacity="0.65"/>
+            <polygon points="704,86 709,98 722,98 712,105 716,118 704,110 692,118 696,105 686,98 699,98" fill="#EF4444" opacity="0.65"/>
+        `;
+    }
+    if (eventId === 'vip_gala') {
+        return `
+            <polygon points="150,0 75,260 225,260" fill="#FDE047" opacity="0.14"/>
+            <polygon points="650,0 575,260 725,260" fill="#FDE047" opacity="0.14"/>
+            ${[110, 210, 320, 480, 590, 700].map((cx, idx) =>
+                `<circle cx="${cx}" cy="${45 + (idx % 2) * 35}" r="4.5" fill="#FDE047" opacity="0.65"/>`
+            ).join('')}
+        `;
+    }
+    if (eventId === 'weekend_rush') {
+        return `
+            <g class="atm-float-slow">
+                <ellipse cx="95" cy="96" rx="16" ry="20" fill="#38BDF8" stroke="#1E3A8A" stroke-width="1.8" opacity="0.88"/>
+                <line x1="95" y1="116" x2="98" y2="145" stroke="#EFF6FF" stroke-width="1.5"/>
+                <ellipse cx="128" cy="110" rx="14" ry="18" fill="#60A5FA" stroke="#1E3A8A" stroke-width="1.8" opacity="0.88"/>
+                <line x1="128" y1="128" x2="124" y2="152" stroke="#EFF6FF" stroke-width="1.5"/>
+                <ellipse cx="705" cy="92" rx="16" ry="20" fill="#FDE047" stroke="#854D0E" stroke-width="1.8" opacity="0.88"/>
+                <line x1="705" y1="112" x2="700" y2="142" stroke="#EFF6FF" stroke-width="1.5"/>
+            </g>
+        `;
+    }
+    if (eventId === 'flash_sale') {
+        return `
+            <rect x="615" y="42" width="128" height="30" rx="15" fill="#06B6D4" stroke="#EFF6FF" stroke-width="2" opacity="0.92"/>
+            <text x="679" y="61" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="800" font-family="sans-serif">CATALOG -20%</text>
+        `;
+    }
+    // Default Sunny Boutique soft sunbeams
+    return `
+        <polygon points="650,0 740,0 590,260 470,260" fill="#FEF9C3" opacity="0.14"/>
+        <circle cx="520" cy="68" r="3" fill="#FFFFFF" opacity="0.7"/>
+        <circle cx="600" cy="94" r="2.5" fill="#FEF08A" opacity="0.8"/>
+    `;
+}
+
+// Illustrated BLUE Boutique Shop Environment (Levels 1..4) with Daily Event Atmosphere
+export function renderShopBackdropSvg(shopLevel = 1, dayProgress = 30, eventId = 'sunny_boutique') {
     const isEvening = dayProgress >= 52 && dayProgress < 78;
     const isNight = dayProgress >= 78;
 
-    const skyTop = isNight ? '#0F172A' : isEvening ? '#1E3A8A' : '#38BDF8';
-    const skyBot = isNight ? '#1E293B' : isEvening ? '#60A5FA' : '#E0F2FE';
-    const bulbGlow = isNight || isEvening ? 0.55 : 0.25;
+    const skyTop = eventId === 'rainy_asmr'
+        ? (isNight ? '#0F172A' : '#334155')
+        : (isNight ? '#0F172A' : isEvening ? '#1E3A8A' : '#38BDF8');
+    const skyBot = eventId === 'rainy_asmr'
+        ? (isNight ? '#1E293B' : '#94A3B8')
+        : (isNight ? '#1E293B' : isEvening ? '#60A5FA' : '#E0F2FE');
+    const bulbGlow = isNight || isEvening || eventId === 'rainy_asmr' ? 0.55 : 0.25;
+    const atm = renderAtmosphereOverlay(eventId);
 
     if (shopLevel === 1) {
         // LEVEL 1: Aesthetic Blue Pop-Up Booth (Royal Blue & White Scalloped Awning!)
@@ -117,6 +192,7 @@ export function renderShopBackdropSvg(shopLevel = 1, dayProgress = 30) {
                     return `<path d="M${x} 0 H${x + 80} V34 Q${x + 40} 54 ${x} 34 Z" fill="${fill}" stroke="#1E40AF" stroke-width="1.4"/>`;
                 }).join('')}
             </g>
+            ${atm}
         </svg>`;
     }
 
@@ -146,6 +222,7 @@ export function renderShopBackdropSvg(shopLevel = 1, dayProgress = 30) {
                 return `<circle cx="${lx}" cy="${ly}" r="13" fill="#BAE6FD" opacity="0.35"/>
                         <circle cx="${lx}" cy="${ly}" r="5" fill="#FFFFFF" stroke="#38BDF8" stroke-width="1.5"/>`;
             }).join('')}
+            ${atm}
         </svg>`;
     }
 
@@ -175,6 +252,7 @@ export function renderShopBackdropSvg(shopLevel = 1, dayProgress = 30) {
             <line x1="420" y1="0" x2="420" y2="38" stroke="#1E3A8A" stroke-width="3"/>
             <path d="M388 58 Q420 24 452 58 Z" fill="#2563EB" stroke="#1E3A8A" stroke-width="2"/>
             <circle cx="420" cy="62" r="45" fill="#93C5FD" opacity="0.35"/>
+            ${atm}
         </svg>`;
     }
 
@@ -194,6 +272,7 @@ export function renderShopBackdropSvg(shopLevel = 1, dayProgress = 30) {
         <rect x="235" y="34" width="330" height="66" rx="14" fill="#0B132B" stroke="#38BDF8" stroke-width="3.5"/>
         <text x="400" y="64" text-anchor="middle" fill="#EFF6FF" font-size="17" font-weight="800" font-family="sans-serif" letter-spacing="1.5">SHOPKINS SQUISHY</text>
         <text x="400" y="84" text-anchor="middle" fill="#38BDF8" font-size="10.5" font-weight="700" font-family="sans-serif">OFFICIAL LICENSED &amp; MARVEL GALLERY</text>
+        ${atm}
     </svg>`;
 }
 

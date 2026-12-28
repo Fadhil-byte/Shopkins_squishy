@@ -2,6 +2,7 @@ import {
     AMBIENCE_LEVELS,
     AUTO_CASHIER_LEVELS,
     BRANDS,
+    DAILY_EVENTS,
     GLASS_CASE_LEVELS,
     PLAYER_LEVELS,
     RISE_TIERS,
@@ -12,8 +13,11 @@ import {
     SQUISH_MODES,
     evaluateMatch,
     generateCustomer,
+    generateDailyMissions,
+    getDailyEventById,
     getLevelInfoByXp,
     getSquishyById,
+    pickDailyEvent,
 } from './catalog';
 import { audioEngine } from './audio';
 import {
@@ -45,12 +49,21 @@ function createInitialState() {
         day: 1,
         dayProgress: 0,
         dayClosed: false,
+        dailyEventId: 'sunny_boutique',
+        dailyMissions: generateDailyMissions(1, 'sunny_boutique'),
         reputation: 1.0,
         combo: 0,
         todayStats: {
             sold: 0,
             earned: 0,
             xp: 0,
+            perfect: 0,
+            squishTests: 0,
+            heroSold: 0,
+            licensedSold: 0,
+            glassSold: 0,
+            slowSold: 0,
+            bestCombo: 0,
         },
         upgrades: {
             shopLevel: 1,
@@ -167,6 +180,20 @@ export class ShopkinsSquishyGame {
             btnDayEndShop: document.getElementById('btn-day-end-shop'),
             btnDayEndNext: document.getElementById('btn-day-end-next'),
             btnEndDayNow: document.getElementById('btn-end-day-now'),
+            dayEndEventName: document.getElementById('day-end-event-name'),
+            dayEndMissionsSummary: document.getElementById('day-end-missions-summary'),
+
+            btnSceneEventPill: document.getElementById('btn-scene-event-pill'),
+            sceneEventDot: document.getElementById('scene-event-dot'),
+            sceneEventLabel: document.getElementById('scene-event-label'),
+            btnDailyMissions: document.getElementById('btn-daily-missions'),
+            missionsPillCount: document.getElementById('missions-pill-count'),
+            dailyMissionsModal: document.getElementById('daily-missions-modal'),
+            missionsCloseBtn: document.getElementById('missions-close-btn'),
+            missionsModalDayLabel: document.getElementById('missions-modal-day-label'),
+            missionsModalProgress: document.getElementById('missions-modal-progress'),
+            dailyEventCard: document.getElementById('daily-event-card'),
+            dailyMissionsList: document.getElementById('daily-missions-list'),
 
             shopStage: document.getElementById('shop-stage'),
             playerLevelBadge: document.getElementById('hud-player-level'),
@@ -286,6 +313,10 @@ export class ShopkinsSquishyGame {
         audioEngine.playDayEndBell();
 
         const lvl = this._getPlayerLevelInfo();
+        const eventSpec = getDailyEventById(this.state.dailyEventId);
+        const doneCount = (this.state.dailyMissions || []).filter((m) => m.progress >= m.target).length;
+        if (this.el.dayEndEventName) this.el.dayEndEventName.textContent = eventSpec.name;
+        if (this.el.dayEndMissionsSummary) this.el.dayEndMissionsSummary.textContent = `${doneCount}/${(this.state.dailyMissions || []).length} Quests`;
         this.el.dayEndTitle.textContent = `Day ${this.state.day} Summary`;
         this.el.dayEndSold.textContent = String(this.state.todayStats.sold);
         this.el.dayEndCoins.textContent = `+${this.state.todayStats.earned.toLocaleString('en-US')}`;
@@ -307,13 +338,27 @@ export class ShopkinsSquishyGame {
         this.state.day += 1;
         this.state.dayProgress = 0;
         this.state.dayClosed = false;
-        this.state.todayStats = { sold: 0, earned: 0, xp: 0 };
+        const nextEvent = pickDailyEvent(this.state.day, this.state.dailyEventId);
+        this.state.dailyEventId = nextEvent.id;
+        this.state.dailyMissions = generateDailyMissions(this.state.day, nextEvent.id);
+        this.state.todayStats = {
+            sold: 0,
+            earned: 0,
+            xp: 0,
+            perfect: 0,
+            squishTests: 0,
+            heroSold: 0,
+            licensedSold: 0,
+            glassSold: 0,
+            slowSold: 0,
+            bestCombo: 0,
+        };
         this.spawnTimer = 1.0;
 
         this.el.dayEndModal.classList.add('hidden');
         audioEngine.playShopBell();
         this._spawnCustomer(false);
-        this._showToast(`Day ${this.state.day} started! Shop is now open.`, 'success');
+        this._showToast(`Day ${this.state.day} • ${nextEvent.name}: ${nextEvent.bonusSummary}`, 'success');
         this.renderAll();
         this._scheduleSave();
     }
@@ -328,6 +373,23 @@ export class ShopkinsSquishyGame {
             } else {
                 audioEngine.playShopBell();
             }
+        });
+
+        this.el.btnDailyMissions?.addEventListener('click', () => {
+            audioEngine.playPop(1.12);
+            this.openMissionsModal();
+        });
+        this.el.btnSceneEventPill?.addEventListener('click', () => {
+            audioEngine.playPop(1.12);
+            this.openMissionsModal();
+        });
+        this.el.missionsCloseBtn?.addEventListener('click', () => this.closeMissionsModal());
+        this.el.dailyMissionsModal?.addEventListener('click', (e) => {
+            if (e.target === this.el.dailyMissionsModal) this.closeMissionsModal();
+        });
+        this.el.dailyMissionsList?.addEventListener('click', (e) => {
+            const claimBtn = e.target.closest('[data-claim-mission]');
+            if (claimBtn) this._claimDailyMission(claimBtn.dataset.claimMission);
         });
 
         this.el.btnEndDayNow?.addEventListener('click', () => {
@@ -433,7 +495,9 @@ export class ShopkinsSquishyGame {
 
         window.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
-                if (!this.el.squishModal.classList.contains('hidden')) {
+                if (!this.el.dailyMissionsModal.classList.contains('hidden')) {
+                    this.closeMissionsModal();
+                } else if (!this.el.squishModal.classList.contains('hidden')) {
                     this.closeSquishModal();
                 } else if (this.mobilePhoneOpen) {
                     this._closeMobilePhone();
@@ -562,6 +626,10 @@ export class ShopkinsSquishyGame {
                 ...fresh,
                 ...loaded,
                 shopName: 'Shopkins Squishy',
+                dailyEventId: loaded.dailyEventId || fresh.dailyEventId,
+                dailyMissions: Array.isArray(loaded.dailyMissions) && loaded.dailyMissions.length > 0
+                    ? loaded.dailyMissions
+                    : fresh.dailyMissions,
                 todayStats: { ...fresh.todayStats, ...(loaded.todayStats || {}) },
                 upgrades: {
                     ...fresh.upgrades,
@@ -651,12 +719,13 @@ export class ShopkinsSquishyGame {
 
         const shopSpec = SHOP_LEVELS[this.state.upgrades.shopLevel - 1];
         const ambience = AMBIENCE_LEVELS[this.state.upgrades.ambienceLevel];
+        const eventSpec = getDailyEventById(this.state.dailyEventId);
         if (this.customers.length < shopSpec.maxCustomers) {
             this.spawnTimer -= dt;
             if (this.spawnTimer <= 0) {
                 this._spawnCustomer(false);
-                const baseInterval = 5.5 * (1 - (ambience?.spawnSpeedup || 0));
-                this.spawnTimer = Math.max(2.3, baseInterval + Math.random() * 2.0);
+                const baseInterval = 5.5 * (1 - (ambience?.spawnSpeedup || 0)) * (eventSpec.spawnSpeedMult || 1);
+                this.spawnTimer = Math.max(2.0, baseInterval + Math.random() * 2.0);
             }
         }
 
@@ -722,6 +791,7 @@ export class ShopkinsSquishyGame {
             glassLevel: this.state.upgrades.glassLevel,
             ambienceLevel: this.state.upgrades.ambienceLevel,
             stockedIds,
+            dailyEventId: this.state.dailyEventId,
         });
 
         if (isInitial && this.state.stats.totalSold === 0) {
@@ -858,23 +928,26 @@ export class ShopkinsSquishyGame {
         const shopSpec = SHOP_LEVELS[this.state.upgrades.shopLevel - 1];
         const glassSpec = GLASS_CASE_LEVELS[this.state.upgrades.glassLevel];
         const cashierSpec = AUTO_CASHIER_LEVELS[this.state.upgrades.autoCashierLevel];
+        const eventSpec = getDailyEventById(this.state.dailyEventId);
 
         let price = squishy.sellPrice * evalResult.multiplier;
         price *= 1 + (shopSpec?.priceBonus || 0);
-        if (zone === 'glass') price *= 1 + (glassSpec?.priceBonus || 0.35);
+        if (zone === 'glass') price *= 1 + (glassSpec?.priceBonus || 0.35) + (eventSpec.glassBonusExtra || 0);
+        if (squishy.category === 'hero' && eventSpec.heroPriceBonus) price *= 1 + eventSpec.heroPriceBonus;
+        if (squishy.licenseType === 'licensed' && eventSpec.licensedPriceBonus) price *= 1 + eventSpec.licensedPriceBonus;
         if (customer.isVip) price *= 1.35;
 
         let tip = Math.round(price * evalResult.tipRatio);
         if (!byAutoCashier) {
             if (slot.multiStyleDemo) {
-                tip += Math.round(price * 0.28);
+                tip += Math.round(price * (0.28 + (eventSpec.squishTipExtra || 0)));
             } else if (slot.squishedDemo) {
-                tip += Math.round(price * 0.15);
+                tip += Math.round(price * (0.15 + (eventSpec.squishTipExtra || 0)));
             }
         }
         if (byAutoCashier && cashierSpec?.tipBonus) tip += Math.round(price * cashierSpec.tipBonus);
 
-        let earnedXp = evalResult.grade === 'perfect' ? 14 : 8;
+        let earnedXp = (evalResult.grade === 'perfect' ? 14 : 8) + (eventSpec.xpBonusPerSale || 0);
         if (customer.isVip) earnedXp += 8;
         if (slot.multiStyleDemo && !byAutoCashier) earnedXp += 4;
 
@@ -882,6 +955,8 @@ export class ShopkinsSquishyGame {
             this.state.combo += 1;
             tip += Math.min(25, this.state.combo * 3);
             this.state.stats.perfectSales += 1;
+            this.state.todayStats.perfect = (this.state.todayStats.perfect || 0) + 1;
+            this.state.todayStats.bestCombo = Math.max(this.state.todayStats.bestCombo || 0, this.state.combo);
             const repGain = this.state.upgrades.ambienceLevel >= 2 ? 0.14 : 0.08;
             this.state.reputation = Math.min(5.0, Number((this.state.reputation + repGain).toFixed(2)));
         } else {
@@ -896,6 +971,11 @@ export class ShopkinsSquishyGame {
         this.state.todayStats.sold += 1;
         this.state.todayStats.earned += totalCoins;
         this.state.todayStats.xp += earnedXp;
+        if (squishy.category === 'hero') this.state.todayStats.heroSold = (this.state.todayStats.heroSold || 0) + 1;
+        if (squishy.licenseType === 'licensed') this.state.todayStats.licensedSold = (this.state.todayStats.licensedSold || 0) + 1;
+        if (zone === 'glass') this.state.todayStats.glassSold = (this.state.todayStats.glassSold || 0) + 1;
+        if (RISE_TIERS[squishy.rise]?.isSlowRising) this.state.todayStats.slowSold = (this.state.todayStats.slowSold || 0) + 1;
+        this._syncDailyMissionsProgress(true);
 
         arr[index] = null;
         this.customers = this.customers.filter((c) => c.uid !== customer.uid);
@@ -959,6 +1039,126 @@ export class ShopkinsSquishyGame {
         this._scheduleSave();
     }
 
+    _getEffectiveBuyPrice(squishy) {
+        const eventSpec = getDailyEventById(this.state.dailyEventId);
+        if (eventSpec.supplierDiscount > 0) {
+            return Math.max(10, Math.round(squishy.buyPrice * (1 - eventSpec.supplierDiscount)));
+        }
+        return squishy.buyPrice;
+    }
+
+    _syncDailyMissionsProgress(notifyOnComplete = false) {
+        const missions = this.state.dailyMissions || [];
+        const ts = this.state.todayStats || {};
+        missions.forEach((m) => {
+            const wasDone = m.progress >= m.target;
+            const val = ts[m.metric] || 0;
+            m.progress = Math.min(m.target, val);
+            if (!wasDone && m.progress >= m.target && !m.claimed && notifyOnComplete) {
+                audioEngine.playUpgradeChime();
+                this._showToast(`Quest Complete: "${m.title}" — Tap Quests to claim +${m.rewardCoins} Coins!`, 'success');
+            }
+        });
+    }
+
+    _claimDailyMission(missionId) {
+        const mission = (this.state.dailyMissions || []).find((m) => m.id === missionId);
+        if (!mission || mission.claimed || mission.progress < mission.target) return;
+
+        const oldLevel = this._getPlayerLevelInfo().level;
+        mission.claimed = true;
+        this.state.coins += mission.rewardCoins;
+        this.state.xp = (this.state.xp || 0) + mission.rewardXp;
+        this.state.todayStats.earned += mission.rewardCoins;
+        this.state.todayStats.xp += mission.rewardXp;
+
+        const newLevelInfo = this._getPlayerLevelInfo();
+        if (newLevelInfo.level > oldLevel) {
+            const lvlDef = PLAYER_LEVELS.find((l) => l.level === newLevelInfo.level);
+            const bonus = lvlDef?.rewardCoins || 50;
+            this.state.coins += bonus;
+            audioEngine.playLevelUpFanfare();
+            this._showToast(`LEVEL UP TO LV.${newLevelInfo.level}! (+${bonus} Coins)`, 'success');
+        } else {
+            audioEngine.playCashRegister(true);
+        }
+
+        this._spawnCoinFloat(`+${mission.rewardCoins} Coins`, `+${mission.rewardXp} XP`);
+        this.openMissionsModal();
+        this.renderAll();
+        this._scheduleSave();
+    }
+
+    openMissionsModal() {
+        this._syncDailyMissionsProgress(false);
+        const eventSpec = getDailyEventById(this.state.dailyEventId);
+        const missions = this.state.dailyMissions || [];
+        const doneCount = missions.filter((m) => m.progress >= m.target).length;
+
+        if (this.el.missionsModalDayLabel) {
+            this.el.missionsModalDayLabel.textContent = `Day ${this.state.day} • Shop Bulletin`;
+        }
+        if (this.el.missionsModalProgress) {
+            this.el.missionsModalProgress.textContent = `${doneCount}/${missions.length} Completed`;
+        }
+
+        if (this.el.dailyEventCard) {
+            this.el.dailyEventCard.innerHTML = `
+                <div class="flex items-start justify-between gap-2">
+                    <div>
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider" style="background:${eventSpec.badgeBg};color:${eventSpec.badgeText}">
+                            ${ICONS.sparkle} Active Shop Atmosphere
+                        </span>
+                        <h4 class="font-display font-bold text-base text-[#0F172A] mt-1">${eventSpec.name}</h4>
+                        <div class="text-[11px] font-semibold text-[#64748B]">Visual Mood: ${eventSpec.atmosphereLabel}</div>
+                    </div>
+                </div>
+                <p class="mt-2 px-3 py-2 rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] text-xs font-bold text-[#1E3A8A]">
+                    ${eventSpec.bonusSummary}
+                </p>
+            `;
+        }
+
+        if (this.el.dailyMissionsList) {
+            this.el.dailyMissionsList.innerHTML = missions.map((m) => {
+                const pct = Math.min(100, Math.round((m.progress / m.target) * 100));
+                const isDone = m.progress >= m.target;
+                return `
+                    <div class="rounded-xl border ${m.claimed ? 'border-[#CBD5E1] bg-[#F8FAFC] opacity-75' : isDone ? 'border-[#2563EB] bg-[#EFF6FF]' : 'border-[#E2E8F0] bg-white'} p-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="font-extrabold text-xs sm:text-sm text-[#0F172A]">${m.title}</div>
+                                <div class="text-[11px] font-semibold text-[#475569] mt-0.5">${m.description}</div>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <div class="text-[11px] font-extrabold text-[#B45309]">+${m.rewardCoins} Coins</div>
+                                <div class="text-[10px] font-bold text-[#2563EB]">+${m.rewardXp} XP</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 mt-2.5">
+                            <div class="flex-1 h-2 bg-[#E2E8F0] rounded-full overflow-hidden">
+                                <div class="h-full ${isDone ? 'bg-[#10B981]' : 'bg-[#2563EB]'} rounded-full transition-[width] duration-200" style="width:${pct}%"></div>
+                            </div>
+                            <span class="text-[11px] font-extrabold text-[#0F172A] shrink-0">${m.progress}/${m.target}</span>
+                            ${m.claimed
+                                ? `<span class="px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold bg-[#E2E8F0] text-[#475569]">Claimed</span>`
+                                : isDone
+                                    ? `<button type="button" data-claim-mission="${m.id}" class="btn-tactile btn-primary-blue px-3 py-1 rounded-lg text-[11px] font-extrabold cursor-pointer">Claim</button>`
+                                    : ''
+                            }
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        this.el.dailyMissionsModal?.classList.remove('hidden');
+    }
+
+    closeMissionsModal() {
+        this.el.dailyMissionsModal?.classList.add('hidden');
+    }
+
     _buyFromSupplier(itemId, qty = 1) {
         const squishy = getSquishyById(itemId);
         const lvl = this._getPlayerLevelInfo().level;
@@ -966,7 +1166,8 @@ export class ShopkinsSquishyGame {
             this._showToast(`Serve more buyers to reach Level ${squishy.unlockLevel}!`, 'warn');
             return;
         }
-        const totalCost = squishy.buyPrice * qty;
+        const unitPrice = this._getEffectiveBuyPrice(squishy);
+        const totalCost = unitPrice * qty;
         if (this.state.coins < totalCost) {
             audioEngine.playSoftReject();
             this._showToast(`Not enough coins! Need ${totalCost} coins.`, 'warn');
@@ -1105,6 +1306,8 @@ export class ShopkinsSquishyGame {
 
         this.squishModalContext = context;
         this.state.stats.squishTests += 1;
+        this.state.todayStats.squishTests = (this.state.todayStats.squishTests || 0) + 1;
+        this._syncDailyMissionsProgress(true);
 
         this.el.squishTitle.textContent = squishy.name;
         this.el.squishSubtitle.textContent = squishy.description;
@@ -1126,11 +1329,12 @@ export class ShopkinsSquishyGame {
         const customer = this._getSelectedCustomer();
         if (context.mode === 'supplier') {
             const unlocked = squishy.unlockLevel <= playerLvl;
-            const canAfford = this.state.coins >= squishy.buyPrice;
+            const buyCost = this._getEffectiveBuyPrice(squishy);
+            const canAfford = this.state.coins >= buyCost;
             this.el.squishContextInfo.innerHTML = unlocked
                 ? `<div class="text-xs font-semibold text-[#1E3A8A] bg-[#EFF6FF] px-3 py-2 rounded-xl">Test all 8 ASMR squish styles before ordering!</div>`
                 : `<div class="text-xs font-bold text-[#1E40AF] bg-[#DBEAFE] border border-[#93C5FD] px-3 py-2 rounded-xl">Unlocks automatically at <strong>Level ${squishy.unlockLevel}</strong> (serve customers to gain XP!).</div>`;
-            this.el.squishPrimaryCta.textContent = unlocked ? `Buy 1× (${squishy.buyPrice} Coins)` : `Locked (Lv.${squishy.unlockLevel})`;
+            this.el.squishPrimaryCta.textContent = unlocked ? `Buy 1× (${buyCost} Coins)` : `Locked (Lv.${squishy.unlockLevel})`;
             this.el.squishPrimaryCta.disabled = !unlocked || !canAfford;
             this.el.squishPrimaryCta.onclick = () => {
                 this._buyFromSupplier(squishy.id, 1);
@@ -1285,12 +1489,27 @@ export class ShopkinsSquishyGame {
             this.el.soundBtn.classList.toggle('bg-[#2563EB]', this.state.soundEnabled);
             this.el.soundBtn.classList.toggle('border-[#60A5FA]', this.state.soundEnabled);
         }
+
+        const eventSpec = getDailyEventById(this.state.dailyEventId);
+        if (this.el.sceneEventLabel) this.el.sceneEventLabel.textContent = eventSpec.shortBadge;
+        if (this.el.sceneEventDot) this.el.sceneEventDot.style.backgroundColor = eventSpec.badgeText;
+
+        this._syncDailyMissionsProgress(false);
+        const missions = this.state.dailyMissions || [];
+        const completedCount = missions.filter((m) => m.progress >= m.target).length;
+        const claimableCount = missions.filter((m) => m.progress >= m.target && !m.claimed).length;
+        if (this.el.missionsPillCount) {
+            this.el.missionsPillCount.textContent = claimableCount > 0 ? `${claimableCount} Claim!` : `${completedCount}/${missions.length}`;
+            this.el.missionsPillCount.className = claimableCount > 0
+                ? 'px-1.5 py-0.2 rounded-full bg-[#F59E0B] text-[#0F172A] text-[10px] font-extrabold animate-pulse'
+                : 'px-1.5 py-0.2 rounded-full bg-[#2563EB] text-white text-[10px]';
+        }
     }
 
     _renderBackdrop() {
         const level = this.state.upgrades.shopLevel;
         this.lastBackdropBucket = this.state.dayProgress >= 78 ? 2 : this.state.dayProgress >= 52 ? 1 : 0;
-        this.el.sceneBackdrop.innerHTML = renderShopBackdropSvg(level, this.state.dayProgress);
+        this.el.sceneBackdrop.innerHTML = renderShopBackdropSvg(level, this.state.dayProgress, this.state.dailyEventId);
     }
 
     _renderCustomers() {
@@ -1721,8 +1940,10 @@ export class ShopkinsSquishyGame {
             const brand = BRANDS[sq.brand || 'common'];
             const sizeMeta = SIZES[sq.size || 'medium'];
             const unlocked = sq.unlockLevel <= lvlInfo.level;
-            const canBuy1 = unlocked && this.state.coins >= sq.buyPrice;
-            const canBuy3 = unlocked && this.state.coins >= sq.buyPrice * 3;
+            const unitCost = this._getEffectiveBuyPrice(sq);
+            const hasDiscount = unitCost < sq.buyPrice;
+            const canBuy1 = unlocked && this.state.coins >= unitCost;
+            const canBuy3 = unlocked && this.state.coins >= unitCost * 3;
             const ownedCount = this.state.inventory[sq.id] || 0;
 
             return `
@@ -1743,7 +1964,7 @@ export class ShopkinsSquishyGame {
                                 <span class="text-[10px] font-bold px-1.5 py-0.5 rounded" style="background:${rise.badgeBg};color:${rise.badgeText}">${rise.shortLabel}</span>
                             </div>
                             <div class="flex items-center justify-between text-[11px] mt-1.5">
-                                <span class="text-[#64748B]">Cost: <strong class="text-[#0F172A]">${sq.buyPrice}</strong></span>
+                                <span class="text-[#64748B]">Cost: <strong class="text-[#0F172A]">${unitCost}</strong>${hasDiscount ? ` <span class="line-through text-[10px] opacity-60">${sq.buyPrice}</span> <span class="px-1 rounded bg-[#CFFAFE] text-[#0E7490] text-[9px] font-extrabold">-20%</span>` : ''}</span>
                                 <span class="text-[#2563EB] font-extrabold">Sell ~${sq.sellPrice}</span>
                             </div>
                         </div>
@@ -1757,7 +1978,7 @@ export class ShopkinsSquishyGame {
                             <div class="flex items-center gap-1.5">
                                 <button type="button" data-buy-id="${sq.id}" data-buy-qty="1" ${!canBuy1 ? 'disabled' : ''}
                                     class="btn-tactile btn-primary-blue px-3 py-1.5 rounded-lg text-[11px] font-extrabold disabled:opacity-40 cursor-pointer">
-                                    Buy +1 (${sq.buyPrice})
+                                    Buy +1 (${unitCost})
                                 </button>
                                 <button type="button" data-buy-id="${sq.id}" data-buy-qty="3" ${!canBuy3 ? 'disabled' : ''}
                                     class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold bg-[#0F172A] text-white disabled:opacity-35 cursor-pointer">

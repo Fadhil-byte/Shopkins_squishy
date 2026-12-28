@@ -63,6 +63,11 @@
                 </div>
 
                 <div class="p-5 space-y-4">
+                    <div id="day-end-event-banner" class="rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                        <span class="font-extrabold text-[#1E3A8A]">Today's Event: <span id="day-end-event-name">Sunny Morning</span></span>
+                        <span id="day-end-missions-summary" class="font-extrabold text-[#2563EB]">0/3 Quests</span>
+                    </div>
+
                     <div class="grid grid-cols-3 gap-2.5 text-center">
                         <div class="bg-[#EFF6FF] border border-[#BFDBFE] rounded-xl p-2.5">
                             <div class="text-[10px] font-extrabold uppercase text-[#1E40AF]">Buyers</div>
@@ -143,7 +148,7 @@
                 <!-- Right HUD Controls -->
                 <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
                     <button id="btn-end-day-now" type="button" title="Close Shop Early"
-                        class="hidden sm:inline-flex px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold border border-[#1E3A8A] bg-[#1E293B] text-[#BFDBFE] hover:bg-[#1E3A8A] cursor-pointer">
+                        class="inline-flex px-2 sm:px-2.5 py-1.5 rounded-xl text-[10.5px] sm:text-[11px] font-extrabold border border-[#1E3A8A] bg-[#1E293B] text-[#BFDBFE] hover:bg-[#1E3A8A] cursor-pointer">
                         End Day
                     </button>
 
@@ -176,7 +181,14 @@
 
                 <div class="absolute top-2.5 left-2.5 right-2.5 z-10 flex items-start justify-between gap-2 pointer-events-none">
                     <div id="customer-queue-pills" class="flex items-center gap-1.5 pointer-events-auto"></div>
-                    <div id="auto-cashier-widget" class="pointer-events-auto"></div>
+                    <div class="flex items-center gap-1.5 pointer-events-auto">
+                        <button id="btn-scene-event-pill" type="button"
+                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-[#0F172A]/85 text-white border border-[#60A5FA]/50 shadow-sm hover:bg-[#1E3A8A] cursor-pointer">
+                            <span id="scene-event-dot" class="w-2 h-2 rounded-full bg-[#38BDF8]"></span>
+                            <span id="scene-event-label">Sunny Sky</span>
+                        </button>
+                        <div id="auto-cashier-widget"></div>
+                    </div>
                 </div>
 
                 <div id="active-customer-stage" class="absolute inset-x-0 bottom-0 z-10 px-3 sm:px-6 flex items-end justify-center gap-2 sm:gap-4"></div>
@@ -184,17 +196,22 @@
 
             <!-- 3. BLUE BOUTIQUE COUNTER LIP & RACK FILTER BAR -->
             <div class="blue-counter-lip flex-none px-3 sm:px-5 py-2 flex items-center justify-between gap-2 z-10">
-                <div class="flex items-center gap-1.5">
+                <div class="flex items-center gap-1.5 overflow-x-auto">
                     <button type="button" data-rack-view="all"
-                        class="rack-view-btn px-3 py-1 rounded-lg text-xs font-extrabold bg-white text-[#1E3A8A] shadow-2xs cursor-pointer">
+                        class="rack-view-btn px-2.5 sm:px-3 py-1 rounded-lg text-xs font-extrabold bg-white text-[#1E3A8A] shadow-2xs cursor-pointer shrink-0">
                         Display Table <span id="main-shelf-count" class="ml-0.5 opacity-80">(3/6)</span>
                     </button>
                     <button type="button" data-rack-view="glass" id="btn-rack-glass"
-                        class="rack-view-btn px-3 py-1 rounded-lg text-xs font-bold bg-[#1E3A8A]/75 text-[#DBEAFE] hover:bg-[#1E3A8A] cursor-pointer flex items-center gap-1">
+                        class="rack-view-btn px-2.5 sm:px-3 py-1 rounded-lg text-xs font-bold bg-[#1E3A8A]/75 text-[#DBEAFE] hover:bg-[#1E3A8A] cursor-pointer flex items-center gap-1 shrink-0">
                         <span>Glass Case</span>
                     </button>
+                    <button type="button" id="btn-daily-missions"
+                        class="px-2.5 sm:px-3 py-1 rounded-lg text-xs font-extrabold bg-[#0F172A]/85 text-[#93C5FD] border border-[#60A5FA]/45 hover:bg-[#0F172A] cursor-pointer flex items-center gap-1 shrink-0">
+                        <span>Quests</span>
+                        <span id="missions-pill-count" class="px-1.5 py-0.2 rounded-full bg-[#2563EB] text-white text-[10px]">0/3</span>
+                    </button>
                 </div>
-                <span id="hud-save-status" class="text-[11px] font-bold text-[#DBEAFE]">Saved</span>
+                <span id="hud-save-status" class="hidden sm:inline text-[11px] font-bold text-[#DBEAFE] shrink-0">Saved</span>
             </div>
 
             <!-- 4. PASTEL BLUE COUNTER DISPLAY RACK & GLASS SHOWCASE -->
@@ -297,6 +314,36 @@
         <!-- ================= FLOATING COIN & TOAST FEEDBACK ================= -->
         <div id="floating-coins-layer" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-1"></div>
         <div id="toast-layer" class="fixed top-14 left-3 right-3 sm:left-auto sm:right-5 sm:w-80 z-50 flex flex-col items-center sm:items-end gap-1.5 pointer-events-none"></div>
+
+        <!-- ================= DAILY EVENT & MISSIONS MODAL ================= -->
+        <div id="daily-missions-modal" class="hidden fixed inset-0 z-50 bg-[#0B132B]/75 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div class="bg-[#F8FBFF] border-t-[3px] sm:border-[3px] border-[#1E3A8A] rounded-t-3xl sm:rounded-2xl max-w-md w-full shadow-2xl overflow-hidden max-h-[90dvh] flex flex-col">
+                <div class="flex-none px-4 py-3 bg-[#1E3A8A] text-white flex items-center justify-between gap-2">
+                    <div>
+                        <span id="missions-modal-day-label" class="text-[10px] font-extrabold uppercase tracking-wider text-[#93C5FD]">Day 1 • Shop Bulletin</span>
+                        <h3 class="font-display font-bold text-lg leading-tight">Daily Event &amp; Missions</h3>
+                    </div>
+                    <button id="missions-close-btn" type="button"
+                        class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white font-bold cursor-pointer">
+                        ✕
+                    </button>
+                </div>
+
+                <div class="flex-1 overflow-y-auto thin-scroll p-4 space-y-4">
+                    <!-- Today's Shop Event & Visual Atmosphere Card -->
+                    <div id="daily-event-card" class="rounded-2xl border-2 border-[#3B82F6] bg-white p-3.5 shadow-2xs"></div>
+
+                    <!-- 3 Daily Quests -->
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <h4 class="text-xs font-extrabold uppercase tracking-wider text-[#1E3A8A]">Today's Missions</h4>
+                            <span id="missions-modal-progress" class="text-xs font-extrabold text-[#2563EB]">0/3 Done</span>
+                        </div>
+                        <div id="daily-missions-list" class="space-y-2.5"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
 
         <!-- ================= INTERACTIVE 8-STYLE SQUISH TEST STUDIO MODAL (BLUE & ENGLISH) ================= -->
         <div id="squish-modal" class="hidden fixed inset-0 z-50 bg-[#0B132B]/75 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
