@@ -25,7 +25,7 @@ import {
 } from './icons';
 import { SquishTestController, getSquishyThumbnail } from './squishRenderer';
 
-const STORAGE_KEY = 'shopkins_squishy_blue_v3';
+const STORAGE_KEY = 'shopkins_squishy_blue_v4';
 const PLAYER_KEY_STORAGE = 'shopkins_squishy_player_key';
 
 function getOrCreatePlayerKey() {
@@ -54,22 +54,31 @@ function createInitialState() {
         },
         upgrades: {
             shopLevel: 1,
-            glassLevel: 0,
+            glassLevel: 1,
             autoCashierLevel: 0,
             ambienceLevel: 0,
         },
         inventory: {
-            spiderman_mask: 1,
-            blueberry_bun: 1,
+            cinnamoroll_cloud: 1,
+            maru_donut_strawberry: 1,
             pao_kucing_matcha: 1,
         },
         shelves: [
             { itemId: 'roti_stroberi', squishedDemo: false, multiStyleDemo: false },
             { itemId: 'ironman_helmet', squishedDemo: false, multiStyleDemo: false },
+            { itemId: 'blueberry_bun', squishedDemo: false, multiStyleDemo: false },
+            null,
             null,
             null,
         ],
-        glassShelves: [],
+        glassShelves: [
+            { itemId: 'spiderman_mask', squishedDemo: false, multiStyleDemo: false },
+            null,
+            null,
+            null,
+            null,
+            null,
+        ],
         stats: {
             totalSold: 0,
             totalEarned: 0,
@@ -552,12 +561,17 @@ export class ShopkinsSquishyGame {
             this.state = {
                 ...fresh,
                 ...loaded,
+                shopName: 'Shopkins Squishy',
                 todayStats: { ...fresh.todayStats, ...(loaded.todayStats || {}) },
-                upgrades: { ...fresh.upgrades, ...(loaded.upgrades || {}) },
+                upgrades: {
+                    ...fresh.upgrades,
+                    ...(loaded.upgrades || {}),
+                    glassLevel: Math.max(1, loaded.upgrades?.glassLevel || 1),
+                },
                 stats: { ...fresh.stats, ...(loaded.stats || {}) },
                 inventory: loaded.inventory || fresh.inventory,
                 shelves: Array.isArray(loaded.shelves) ? loaded.shelves : fresh.shelves,
-                glassShelves: Array.isArray(loaded.glassShelves) ? loaded.glassShelves : [],
+                glassShelves: Array.isArray(loaded.glassShelves) ? loaded.glassShelves : fresh.glassShelves,
             };
         }
     }
@@ -1782,7 +1796,7 @@ export class ShopkinsSquishyGame {
                 category: 'Store Expansion',
                 currentLabel: `Lv.${u.shopLevel}`,
                 nextTitle: nextShop ? nextShop.name : 'Max Flagship Reached',
-                nextDesc: nextShop ? nextShop.subtitle : '16 display slots & +35% sell price bonus active!',
+                nextDesc: nextShop ? nextShop.subtitle : '18 display slots & +35% sell price bonus active!',
                 cost: nextShop ? nextShop.cost : 0,
                 maxed: !nextShop,
             },
@@ -1792,8 +1806,8 @@ export class ShopkinsSquishyGame {
                 accentBg: 'bg-sky-100 text-sky-700',
                 category: 'Glass Showcase',
                 currentLabel: u.glassLevel === 0 ? 'Locked' : `Lv.${u.glassLevel}`,
-                nextTitle: nextGlass ? nextGlass.name : 'Sapphire LED Showcase Active',
-                nextDesc: nextGlass ? nextGlass.subtitle : '6 LED glass slots & +60% sell price bonus active!',
+                nextTitle: nextGlass ? nextGlass.name : 'Royal Diamond Showcase Active',
+                nextDesc: nextGlass ? nextGlass.subtitle : '14 glass slots & +75% sell price bonus active!',
                 cost: nextGlass ? nextGlass.cost : 0,
                 maxed: !nextGlass,
             },

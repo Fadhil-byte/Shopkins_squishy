@@ -4,6 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
     <title>Shopkins Squishy — Blue Squishy Boutique &amp; Squish Test Studio</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -185,7 +187,7 @@
                 <div class="flex items-center gap-1.5">
                     <button type="button" data-rack-view="all"
                         class="rack-view-btn px-3 py-1 rounded-lg text-xs font-extrabold bg-white text-[#1E3A8A] shadow-2xs cursor-pointer">
-                        Display Table <span id="main-shelf-count" class="ml-0.5 opacity-80">(2/4)</span>
+                        Display Table <span id="main-shelf-count" class="ml-0.5 opacity-80">(3/6)</span>
                     </button>
                     <button type="button" data-rack-view="glass" id="btn-rack-glass"
                         class="rack-view-btn px-3 py-1 rounded-lg text-xs font-bold bg-[#1E3A8A]/75 text-[#DBEAFE] hover:bg-[#1E3A8A] cursor-pointer flex items-center gap-1">
