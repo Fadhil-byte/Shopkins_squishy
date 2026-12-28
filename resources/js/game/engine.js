@@ -4,7 +4,6 @@ import {
     BRANDS,
     GLASS_CASE_LEVELS,
     PLAYER_LEVELS,
-    RARITIES,
     RISE_TIERS,
     SCENTS,
     SHOP_LEVELS,
@@ -26,7 +25,7 @@ import {
 } from './icons';
 import { SquishTestController, getSquishyThumbnail } from './squishRenderer';
 
-const STORAGE_KEY = 'shopkins_squishy_state_v2';
+const STORAGE_KEY = 'shopkins_squishy_blue_v3';
 const PLAYER_KEY_STORAGE = 'shopkins_squishy_player_key';
 
 function getOrCreatePlayerKey() {
@@ -40,11 +39,11 @@ function getOrCreatePlayerKey() {
 
 function createInitialState() {
     return {
-        shopName: 'Lapak Pinggir Jalan',
-        coins: 125,
+        shopName: 'Blue Pop-Up Booth',
+        coins: 135,
         xp: 0,
         day: 1,
-        dayProgress: 0, // Starts at 09:00 -> closes & pauses at 100 (21:00)
+        dayProgress: 0,
         dayClosed: false,
         reputation: 1.0,
         combo: 0,
@@ -60,13 +59,13 @@ function createInitialState() {
             ambienceLevel: 0,
         },
         inventory: {
-            klepon_pandan: 1,
-            pisang_susu: 1,
+            spiderman_mask: 1,
+            blueberry_bun: 1,
             pao_kucing_matcha: 1,
         },
         shelves: [
             { itemId: 'roti_stroberi', squishedDemo: false, multiStyleDemo: false },
-            { itemId: 'donat_vanilla', squishedDemo: false, multiStyleDemo: false },
+            { itemId: 'ironman_helmet', squishedDemo: false, multiStyleDemo: false },
             null,
             null,
         ],
@@ -99,7 +98,7 @@ export class ShopkinsSquishyGame {
         this.spawnTimer = 1.4;
         this.autoCashierProgress = 0;
         this.saveTimeout = null;
-        this.saveStatus = 'Tersimpan';
+        this.saveStatus = 'Saved';
         this.lastBackdropBucket = -1;
 
         this.squishModalContext = null;
@@ -116,6 +115,7 @@ export class ShopkinsSquishyGame {
         this._initSquishStudio();
 
         await this._loadGame();
+        this._sanitizeCatalogReferences();
         this._syncShelfCapacities();
         audioEngine.setEnabled(this.state.soundEnabled);
 
@@ -126,6 +126,18 @@ export class ShopkinsSquishyGame {
         this._renderStartScreenInfo();
         this.renderAll();
         this._startGameLoop();
+    }
+
+    // Ensures any saved item IDs from older versions map cleanly to current catalog
+    _sanitizeCatalogReferences() {
+        const validIds = new Set(SQUISHY_CATALOG.map((s) => s.id));
+        const cleanInventory = {};
+        Object.entries(this.state.inventory || {}).forEach(([id, qty]) => {
+            if (validIds.has(id) && qty > 0) cleanInventory[id] = qty;
+        });
+        this.state.inventory = cleanInventory;
+        this.state.shelves = (this.state.shelves || []).map((s) => (s && validIds.has(s.itemId) ? s : null));
+        this.state.glassShelves = (this.state.glassShelves || []).map((s) => (s && validIds.has(s.itemId) ? s : null));
     }
 
     _cacheElements() {
@@ -221,11 +233,11 @@ export class ShopkinsSquishyGame {
         const shopSpec = SHOP_LEVELS[this.state.upgrades.shopLevel - 1];
         const lvl = this._getPlayerLevelInfo();
         if (this.hasExistingSave && (this.state.stats.totalSold > 0 || this.state.day > 1)) {
-            this.el.startSaveSummary.innerHTML = `Data Tersimpan: <strong>${shopSpec.name}</strong> • Lv.${lvl.level} • Hari ${this.state.day} • <strong>${this.state.coins.toLocaleString('id-ID')} Koin</strong>`;
-            this.el.btnStartPlay.textContent = `LANJUTKAN HARI KE-${this.state.day}`;
+            this.el.startSaveSummary.innerHTML = `Saved Shop: <strong>${shopSpec.name}</strong> • Lv.${lvl.level} • Day ${this.state.day} • <strong>${this.state.coins.toLocaleString('en-US')} Coins</strong>`;
+            this.el.btnStartPlay.textContent = `CONTINUE DAY ${this.state.day}`;
         } else {
-            this.el.startSaveSummary.innerHTML = `Modal awal <strong>125 Koin</strong> &amp; 5 squishy siap jual. Layani pembeli buat naik level!`;
-            this.el.btnStartPlay.textContent = 'MULAI JUALAN SEKARANG';
+            this.el.startSaveSummary.innerHTML = `Start with <strong>135 Coins</strong> &amp; 5 squishies (including Spider-Man &amp; Iron Man!).`;
+            this.el.btnStartPlay.textContent = 'OPEN SHOP NOW';
         }
     }
 
@@ -252,8 +264,8 @@ export class ShopkinsSquishyGame {
         this.el.squishModeBtns.forEach((btn) => {
             const active = btn.dataset.squishMode === modeId;
             btn.className = active
-                ? 'squish-mode-btn py-1.5 px-1 rounded-lg text-[11px] font-extrabold bg-[#EE4D2D] text-white shadow-2xs cursor-pointer'
-                : 'squish-mode-btn py-1.5 px-1 rounded-lg text-[11px] font-bold bg-white text-[#4A372B] hover:bg-[#FFF5EB] cursor-pointer';
+                ? 'squish-mode-btn py-1.5 px-1 rounded-lg text-[11px] font-extrabold bg-[#2563EB] text-white shadow-2xs cursor-pointer'
+                : 'squish-mode-btn py-1.5 px-1 rounded-lg text-[11px] font-bold bg-white text-[#1E3A8A] hover:bg-[#EFF6FF] cursor-pointer';
         });
     }
 
@@ -265,17 +277,17 @@ export class ShopkinsSquishyGame {
         audioEngine.playDayEndBell();
 
         const lvl = this._getPlayerLevelInfo();
-        this.el.dayEndTitle.textContent = `Laporan Hari ke-${this.state.day}`;
+        this.el.dayEndTitle.textContent = `Day ${this.state.day} Summary`;
         this.el.dayEndSold.textContent = String(this.state.todayStats.sold);
-        this.el.dayEndCoins.textContent = `+${this.state.todayStats.earned.toLocaleString('id-ID')}`;
+        this.el.dayEndCoins.textContent = `+${this.state.todayStats.earned.toLocaleString('en-US')}`;
         this.el.dayEndXp.textContent = `+${this.state.todayStats.xp} XP`;
         this.el.dayEndLevelLabel.textContent = `Level ${lvl.level} — ${lvl.title}`;
-        this.el.dayEndXpLabel.textContent = lvl.isMax ? 'Level Maksimal!' : `${lvl.xpInLevel}/${lvl.xpNeededForNext} XP`;
+        this.el.dayEndXpLabel.textContent = lvl.isMax ? 'MAX LEVEL' : `${lvl.xpInLevel}/${lvl.xpNeededForNext} XP`;
         this.el.dayEndXpBar.style.width = `${lvl.progressPct}%`;
         this.el.dayEndNextUnlock.textContent = lvl.isMax
-            ? 'Semua 50 squishy sudah terbuka!'
-            : `Target Lv.${lvl.level + 1}: ${lvl.nextUnlockSummary} (+${lvl.nextRewardCoins} Koin bonus)`;
-        this.el.btnDayEndNext.textContent = `Buka Lapak Hari ke-${this.state.day + 1} →`;
+            ? 'All 50 Squishies Unlocked!'
+            : `Next Lv.${lvl.level + 1}: ${lvl.nextUnlockSummary} (+${lvl.nextRewardCoins} Coins)`;
+        this.el.btnDayEndNext.textContent = `Start Day ${this.state.day + 1} →`;
 
         this.el.dayEndModal.classList.remove('hidden');
         this.renderAll();
@@ -292,7 +304,7 @@ export class ShopkinsSquishyGame {
         this.el.dayEndModal.classList.add('hidden');
         audioEngine.playShopBell();
         this._spawnCustomer(false);
-        this._showToast(`Selamat pagi! Lapak Hari ke-${this.state.day} resmi dibuka.`, 'success');
+        this._showToast(`Day ${this.state.day} started! Shop is now open.`, 'success');
         this.renderAll();
         this._scheduleSave();
     }
@@ -329,7 +341,7 @@ export class ShopkinsSquishyGame {
         });
 
         this.el.resetBtn?.addEventListener('click', async () => {
-            if (!window.confirm('Ulang dari Lapak Pinggir Jalan (Hari 1, Level 1)? Progres saat ini akan dihapus.')) {
+            if (!window.confirm('Reset shop back to Day 1 & Level 1? Current coins and upgrades will be cleared.')) {
                 return;
             }
             this.state = createInitialState();
@@ -354,7 +366,7 @@ export class ShopkinsSquishyGame {
             }
             this._spawnCustomer(true);
             this.renderAll();
-            this._showToast('Warung dimulai ulang dari Lapak Pinggir Jalan!', 'info');
+            this._showToast('Shop reset to Day 1!', 'info');
         });
 
         this.el.squishModeBtns.forEach((btn) => {
@@ -378,15 +390,11 @@ export class ShopkinsSquishyGame {
 
         this.el.btnClosePhone?.addEventListener('click', () => {
             this._closeMobilePhone();
-            if (this.state.dayClosed) {
-                this.el.dayEndModal.classList.remove('hidden');
-            }
+            if (this.state.dayClosed) this.el.dayEndModal.classList.remove('hidden');
         });
         this.el.phoneBackdrop?.addEventListener('click', () => {
             this._closeMobilePhone();
-            if (this.state.dayClosed) {
-                this.el.dayEndModal.classList.remove('hidden');
-            }
+            if (this.state.dayClosed) this.el.dayEndModal.classList.remove('hidden');
         });
 
         this.el.tabButtons.forEach((btn) => {
@@ -557,11 +565,11 @@ export class ShopkinsSquishyGame {
     _scheduleSave() {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
         if (this.isStaticHost) {
-            this.saveStatus = 'Tersimpan di Browser';
+            this.saveStatus = 'Saved';
             if (this.el.saveStatus) this.el.saveStatus.textContent = this.saveStatus;
             return;
         }
-        this.saveStatus = 'Menyimpan...';
+        this.saveStatus = 'Saving...';
         if (this.el.saveStatus) this.el.saveStatus.textContent = this.saveStatus;
 
         if (this.saveTimeout) clearTimeout(this.saveTimeout);
@@ -579,9 +587,9 @@ export class ShopkinsSquishyGame {
                         state: this.state,
                     }),
                 });
-                this.saveStatus = res.ok ? 'Tersimpan' : 'Tersimpan Lokal';
+                this.saveStatus = res.ok ? 'Saved' : 'Saved Locally';
             } catch (_) {
-                this.saveStatus = 'Tersimpan Lokal';
+                this.saveStatus = 'Saved Locally';
             }
             if (this.el.saveStatus) this.el.saveStatus.textContent = this.saveStatus;
         }, 700);
@@ -613,7 +621,6 @@ export class ShopkinsSquishyGame {
         const inSquishModal = !this.el.squishModal.classList.contains('hidden');
         if (inSquishModal) return;
 
-        // 1 game day = ~110 seconds of active shop time, then PAUSES at 21:00!
         this.state.dayProgress += dt * 0.9;
         if (this.state.dayProgress >= 100) {
             this._triggerEndOfDay();
@@ -647,7 +654,7 @@ export class ShopkinsSquishyGame {
             if (bar) {
                 const pct = Math.max(0, (c.patience / c.maxPatience) * 100);
                 bar.style.width = `${pct}%`;
-                bar.style.backgroundColor = pct < 28 ? '#DC2626' : pct < 55 ? '#D97706' : '#16A34A';
+                bar.style.backgroundColor = pct < 28 ? '#DC2626' : pct < 55 ? '#F59E0B' : '#2563EB';
             }
             if (c.patience <= 0) {
                 this.customers.splice(i, 1);
@@ -655,7 +662,7 @@ export class ShopkinsSquishyGame {
                 this.state.combo = 0;
                 this.state.reputation = Math.max(1.0, Number((this.state.reputation - 0.1).toFixed(2)));
                 audioEngine.playSoftReject();
-                this._showToast(`${c.name} nggak jadi beli karena kelamaan nunggu.`, 'warn');
+                this._showToast(`${c.name} left after waiting too long.`, 'warn');
             }
         }
 
@@ -704,14 +711,12 @@ export class ShopkinsSquishyGame {
         });
 
         if (isInitial && this.state.stats.totalSold === 0) {
-            customer.name = 'Zizi';
-            customer.role = 'Squishy Hunter';
+            customer.name = 'Aura';
             customer.isVip = false;
-            customer.requestText = 'Spill yg wangi Strawberry & slow-mo dong kak! Kalo ada yg Licensed auto bungkus!';
-            customer.criteria = { scent: 'stroberi', slowRising: true };
+            customer.requestText = 'Mau Puni Maru Strawberry Cream Donut-nya satu ya.';
+            customer.criteria = { itemId: 'roti_stroberi' };
             customer.chips = [
-                { kind: 'scent', value: 'stroberi', label: 'Strawberry' },
-                { kind: 'slow', value: true, label: 'Slow Rising' },
+                { kind: 'item', value: 'roti_stroberi', label: 'Strawberry Cream Donut' },
             ];
         }
 
@@ -762,7 +767,7 @@ export class ShopkinsSquishyGame {
                 this._scheduleSave();
             } else {
                 this._openMobilePhone('supplier');
-                this._showToast('Kardus gudang kosong! Belanja stok dulu di HP Grosir ya.', 'info');
+                this._showToast('Stock is empty! Order squishies from the Catalog.', 'info');
             }
             return;
         }
@@ -788,7 +793,7 @@ export class ShopkinsSquishyGame {
         if (action === 'sell') {
             const customer = this._getSelectedCustomer();
             if (!customer) {
-                this._showToast('Belum ada pembeli di depan meja.', 'info');
+                this._showToast('No buyer waiting at the counter right now.', 'info');
                 return;
             }
             this._completeSale(customer, zone, index, false);
@@ -807,7 +812,7 @@ export class ShopkinsSquishyGame {
         if (action === 'move-glass' && zone === 'main') {
             const freeGlassIdx = this.state.glassShelves.findIndex((s) => s === null);
             if (freeGlassIdx === -1) {
-                this._showToast('Etalase Kaca sudah penuh!', 'warn');
+                this._showToast('Glass Case is full!', 'warn');
                 return;
             }
             this.state.glassShelves[freeGlassIdx] = { ...slot };
@@ -830,13 +835,12 @@ export class ShopkinsSquishyGame {
             customer.patience = Math.max(4, customer.patience - 10);
             this.state.combo = 0;
             audioEngine.playSoftReject();
-            this._showToast(`${customer.name}: "Bukan yang ini kak, ${evalResult.reasons[0].toLowerCase()}."`, 'warn');
+            this._showToast(`${customer.name}: "Maaf, bukan yang itu yang aku cari."`, 'warn');
             this._renderHud();
             return;
         }
 
         const oldLevel = this._getPlayerLevelInfo().level;
-
         const shopSpec = SHOP_LEVELS[this.state.upgrades.shopLevel - 1];
         const glassSpec = GLASS_CASE_LEVELS[this.state.upgrades.glassLevel];
         const cashierSpec = AUTO_CASHIER_LEVELS[this.state.upgrades.autoCashierLevel];
@@ -856,7 +860,6 @@ export class ShopkinsSquishyGame {
         }
         if (byAutoCashier && cashierSpec?.tipBonus) tip += Math.round(price * cashierSpec.tipBonus);
 
-        // Award Level XP per customer served!
         let earnedXp = evalResult.grade === 'perfect' ? 14 : 8;
         if (customer.isVip) earnedXp += 8;
         if (slot.multiStyleDemo && !byAutoCashier) earnedXp += 4;
@@ -884,17 +887,17 @@ export class ShopkinsSquishyGame {
         this.customers = this.customers.filter((c) => c.uid !== customer.uid);
         this.selectedCustomerUid = this.customers[0]?.uid || null;
 
-        // Show customer physically holding and squeezing the squishy in both hands!
+        // Customer holds & squishes the squishy right on the counter!
         if (!byAutoCashier) {
             const reactions = evalResult.grade === 'perfect'
                 ? [
-                    `OMG empuk bgtt!! ${squishy.name} ini worth it parah, bungkus kak!`,
-                    `Gila slow rising-nya juara! Makasih banyak kak! ✨`,
-                    `Gemoy polll!! Langsung masuk tas nih! ♥`,
+                    `Wah empuk banget ${squishy.name}-nya, makasih ya!`,
+                    `Suka banget, slow rising-nya pas! Aku ambil ya.`,
+                    `Bagus banget aslinya, makasih!`,
                 ]
                 : [
-                    `Lumayan empuk sih kak, yaudah aku ambil yg ini ya!`,
-                    `Lucu juga teksturnya, oke deh check out kak!`,
+                    `Boleh deh yang ini juga lucu, makasih ya.`,
+                    `Oke aku ambil yang ini aja, makasih!`,
                 ];
             this.customerInspecting = {
                 customer,
@@ -909,7 +912,6 @@ export class ShopkinsSquishyGame {
             }, 1450);
         }
 
-        // Check Level Up!
         const newLevelInfo = this._getPlayerLevelInfo();
         if (newLevelInfo.level > oldLevel) {
             const lvlDef = PLAYER_LEVELS.find((l) => l.level === newLevelInfo.level);
@@ -917,23 +919,23 @@ export class ShopkinsSquishyGame {
             this.state.coins += bonus;
             audioEngine.playLevelUpFanfare();
             this._showToast(
-                `NAIK KE LEVEL ${newLevelInfo.level}! (+${bonus} Koin) ${lvlDef?.unlockSummary || ''}`,
+                `LEVEL UP TO LV.${newLevelInfo.level}! (+${bonus} Coins) ${lvlDef?.unlockSummary || ''}`,
                 'success'
             );
         } else {
             audioEngine.playCashRegister(evalResult.grade === 'perfect');
         }
 
-        this._spawnCoinFloat(`+${totalCoins} Koin`, `+${earnedXp} XP`);
+        this._spawnCoinFloat(`+${totalCoins} Coins`, `+${earnedXp} XP`);
 
         if (newLevelInfo.level === oldLevel) {
             const bonusText = slot.multiStyleDemo && !byAutoCashier
-                ? ' (+Combo ASMR!)'
+                ? ' (+ASMR Combo!)'
                 : slot.squishedDemo && !byAutoCashier
-                    ? ' (+Tip Remas)'
+                    ? ' (+Squish Tip)'
                     : '';
             this._showToast(
-                `${byAutoCashier ? '[Kasir] ' : ''}Laku! ${customer.name} beli ${squishy.name} +${totalCoins} Koin${bonusText}`,
+                `${byAutoCashier ? '[Auto] ' : ''}Sold ${squishy.name} to ${customer.name} (+${totalCoins} Coins${bonusText})`,
                 evalResult.grade === 'perfect' ? 'success' : 'info'
             );
         }
@@ -947,20 +949,20 @@ export class ShopkinsSquishyGame {
         const squishy = getSquishyById(itemId);
         const lvl = this._getPlayerLevelInfo().level;
         if (squishy.unlockLevel > lvl) {
-            this._showToast(`Layani lebih banyak pembeli untuk naik ke Level ${squishy.unlockLevel}!`, 'warn');
+            this._showToast(`Serve more buyers to reach Level ${squishy.unlockLevel}!`, 'warn');
             return;
         }
         const totalCost = squishy.buyPrice * qty;
         if (this.state.coins < totalCost) {
             audioEngine.playSoftReject();
-            this._showToast(`Saldo kurang! Butuh ${totalCost} koin.`, 'warn');
+            this._showToast(`Not enough coins! Need ${totalCost} coins.`, 'warn');
             return;
         }
 
         this.state.coins -= totalCost;
         this.state.inventory[itemId] = (this.state.inventory[itemId] || 0) + qty;
         audioEngine.playPop(1.2);
-        this._showToast(`Paket ${qty}× ${squishy.name} masuk ke Gudang!`, 'success');
+        this._showToast(`Ordered ${qty}× ${squishy.name} to Stock!`, 'success');
         this.renderAll();
         this._scheduleSave();
     }
@@ -979,7 +981,7 @@ export class ShopkinsSquishyGame {
         }
 
         if (emptyIdx === -1) {
-            this._showToast('Meja pajangan penuh! Jual dulu atau perluas lapakmu.', 'warn');
+            this._showToast('Display table is full! Sell items or expand your shop.', 'warn');
             return false;
         }
 
@@ -1017,11 +1019,11 @@ export class ShopkinsSquishyGame {
 
         if (placed > 0) {
             audioEngine.playPop(1.22);
-            this._showToast(`${placed} squishy langsung dipajang ke meja!`, 'success');
+            this._showToast(`Placed ${placed} squishies onto the display!`, 'success');
             this.renderAll();
             this._scheduleSave();
         } else {
-            this._showToast('Meja sudah penuh atau gudang kosong.', 'info');
+            this._showToast('Display is already full or Stock is empty.', 'info');
         }
     }
 
@@ -1038,7 +1040,7 @@ export class ShopkinsSquishyGame {
             this.state.upgrades.shopLevel = next.level;
             this.state.shopName = next.name;
             this._syncShelfCapacities();
-            successMsg = `Mantap! Sekarang naik kelas jadi ${next.name} (${next.slots} slot)!`;
+            successMsg = `Upgraded to ${next.name} (${next.slots} slots)!`;
         } else if (key === 'glassLevel') {
             const next = GLASS_CASE_LEVELS[this.state.upgrades.glassLevel + 1];
             if (!next) return;
@@ -1047,7 +1049,7 @@ export class ShopkinsSquishyGame {
             this.state.coins -= cost;
             this.state.upgrades.glassLevel = next.level;
             this._syncShelfCapacities();
-            successMsg = `${next.name} terpasang di lapak! Harga jual di kaca +${Math.round(next.priceBonus * 100)}%!`;
+            successMsg = `${next.name} unlocked! (+${Math.round(next.priceBonus * 100)}% sell price)`;
         } else if (key === 'autoCashierLevel') {
             const next = AUTO_CASHIER_LEVELS[this.state.upgrades.autoCashierLevel + 1];
             if (!next) return;
@@ -1056,7 +1058,7 @@ export class ShopkinsSquishyGame {
             this.state.coins -= cost;
             this.state.upgrades.autoCashierLevel = next.level;
             this.autoCashierProgress = 0;
-            successMsg = `${next.name} siap bantu jaga lapak!`;
+            successMsg = `${next.name} is now active at the counter!`;
         } else if (key === 'ambienceLevel') {
             const next = AMBIENCE_LEVELS[this.state.upgrades.ambienceLevel + 1];
             if (!next) return;
@@ -1064,7 +1066,7 @@ export class ShopkinsSquishyGame {
             if (this.state.coins < cost) return this._notEnoughCoins(cost);
             this.state.coins -= cost;
             this.state.upgrades.ambienceLevel = next.level;
-            successMsg = `${next.name} dipasang! Pembeli makin betah.`;
+            successMsg = `${next.name} installed!`;
         }
 
         audioEngine.playUpgradeChime();
@@ -1075,7 +1077,7 @@ export class ShopkinsSquishyGame {
 
     _notEnoughCoins(cost) {
         audioEngine.playSoftReject();
-        this._showToast(`Koin belum cukup! Butuh ${cost} koin.`, 'warn');
+        this._showToast(`Not enough coins! Need ${cost} coins.`, 'warn');
     }
 
     // ==================== 8-STYLE SQUISH TEST STUDIO ====================
@@ -1097,7 +1099,7 @@ export class ShopkinsSquishyGame {
                 ${squishy.licenseType === 'licensed' ? `★ ${brand.label} (Licensed)` : 'Common'}
             </span>
             <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-extrabold" style="background:${sizeMeta.bg};color:${sizeMeta.text}">
-                Size ${sizeMeta.label}
+                ${sizeMeta.label}
             </span>
             <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-extrabold" style="background:${scent.softBg};color:${scent.textColor}">
                 ${scent.label}
@@ -1112,9 +1114,9 @@ export class ShopkinsSquishyGame {
             const unlocked = squishy.unlockLevel <= playerLvl;
             const canAfford = this.state.coins >= squishy.buyPrice;
             this.el.squishContextInfo.innerHTML = unlocked
-                ? `<div class="text-xs font-semibold text-[#5C493E] bg-[#F7EFE4] px-3 py-2 rounded-xl">Coba 8 gaya remas ASMR (Tusuk, Cubit, Genggam, Tarik, Giling, Pelintir, Geprek, Kocok) sebelum beli!</div>`
-                : `<div class="text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 px-3 py-2 rounded-xl">Terbuka otomatis saat mencapai <strong>Level ${squishy.unlockLevel}</strong> (layani pembeli untuk dapat XP!).</div>`;
-            this.el.squishPrimaryCta.textContent = unlocked ? `Beli 1× (${squishy.buyPrice} Koin)` : `Terkunci (Butuh Lv.${squishy.unlockLevel})`;
+                ? `<div class="text-xs font-semibold text-[#1E3A8A] bg-[#EFF6FF] px-3 py-2 rounded-xl">Test all 8 ASMR squish styles before ordering!</div>`
+                : `<div class="text-xs font-bold text-[#1E40AF] bg-[#DBEAFE] border border-[#93C5FD] px-3 py-2 rounded-xl">Unlocks automatically at <strong>Level ${squishy.unlockLevel}</strong> (serve customers to gain XP!).</div>`;
+            this.el.squishPrimaryCta.textContent = unlocked ? `Buy 1× (${squishy.buyPrice} Coins)` : `Locked (Lv.${squishy.unlockLevel})`;
             this.el.squishPrimaryCta.disabled = !unlocked || !canAfford;
             this.el.squishPrimaryCta.onclick = () => {
                 this._buyFromSupplier(squishy.id, 1);
@@ -1130,12 +1132,12 @@ export class ShopkinsSquishyGame {
                         : 'bg-rose-50 border-rose-300 text-rose-900';
                 this.el.squishContextInfo.innerHTML = `
                     <div class="p-2.5 rounded-xl border ${boxTone} text-xs">
-                        <div class="font-extrabold">Pesanan ${customer.name}: ${evalRes.label}</div>
+                        <div class="font-extrabold">Buyer ${customer.name}: ${evalRes.label}</div>
                         <div class="mt-0.5 opacity-90">${evalRes.reasons.join(' • ')}</div>
-                        <div class="mt-1 font-bold text-[#B45309]">Coba minimal 2 Gaya Remas untuk dapat +28% Tip Combo ASMR!</div>
+                        <div class="mt-1 font-bold text-[#1D4ED8]">Try 2+ Squish Styles for a +28% ASMR Combo Tip!</div>
                     </div>
                 `;
-                this.el.squishPrimaryCta.textContent = `Kasih ke ${customer.name}`;
+                this.el.squishPrimaryCta.textContent = `Give to ${customer.name}`;
                 this.el.squishPrimaryCta.disabled = false;
                 this.el.squishPrimaryCta.onclick = () => {
                     this.closeSquishModal();
@@ -1143,13 +1145,13 @@ export class ShopkinsSquishyGame {
                 };
             } else {
                 this.el.squishContextInfo.innerHTML = '';
-                this.el.squishPrimaryCta.textContent = 'Selesai Uji Remas';
+                this.el.squishPrimaryCta.textContent = 'Done Squishing';
                 this.el.squishPrimaryCta.disabled = false;
                 this.el.squishPrimaryCta.onclick = () => this.closeSquishModal();
             }
         } else {
             this.el.squishContextInfo.innerHTML = '';
-            this.el.squishPrimaryCta.textContent = 'Pajang ke Meja Rak';
+            this.el.squishPrimaryCta.textContent = 'Place on Display Table';
             this.el.squishPrimaryCta.disabled = false;
             this.el.squishPrimaryCta.onclick = () => {
                 this._placeInventoryItem(squishy.id, 'main');
@@ -1177,9 +1179,9 @@ export class ShopkinsSquishyGame {
 
         if (this.el.squishComboTag) {
             if (t.modesTriedCount >= 2) {
-                this.el.squishComboTag.textContent = `Combo ${t.modesTriedCount} Gaya! (+28% Tip)`;
+                this.el.squishComboTag.textContent = `${t.modesTriedCount} Styles Combo! (+28% Tip)`;
             } else {
-                this.el.squishComboTag.textContent = `${t.modesTriedCount}/8 Gaya Dicoba`;
+                this.el.squishComboTag.textContent = `${t.modesTriedCount}/8 Styles Tried`;
             }
         }
 
@@ -1189,20 +1191,20 @@ export class ShopkinsSquishyGame {
                 : t.lastRecordedRiseTime > 0
                     ? t.lastRecordedRiseTime
                     : 0;
-            this.el.squishRiseTimer.textContent = `${shown.toFixed(2)} dtk`;
+            this.el.squishRiseTimer.textContent = `${shown.toFixed(2)}s`;
         }
 
         if (this.el.squishRiseStatus) {
             const modeObj = SQUISH_MODES.find((m) => m.id === t.mode);
-            const label = modeObj ? modeObj.label : 'Remas';
+            const label = modeObj ? modeObj.label : 'Squish';
             if (t.isPressing) {
-                this.el.squishRiseStatus.textContent = `${label} aktif (${t.squishPercent}%) — Lepas untuk lihat slow rising!`;
+                this.el.squishRiseStatus.textContent = `${label} active (${t.squishPercent}%) — Release to watch slow rising!`;
             } else if (t.isRecovering) {
-                this.el.squishRiseStatus.textContent = 'Busa pelan-pelan mengembang kembali ke bentuk semula...';
+                this.el.squishRiseStatus.textContent = 'Slowly rising back to original shape...';
             } else if (t.lastRecordedRiseTime > 0) {
-                this.el.squishRiseStatus.textContent = `Pulih utuh dalam ${t.lastRecordedRiseTime.toFixed(1)} detik! Coba gaya lain di atas!`;
+                this.el.squishRiseStatus.textContent = `Recovered in ${t.lastRecordedRiseTime.toFixed(1)}s! Try another style above!`;
             } else {
-                this.el.squishRiseStatus.textContent = 'Pilih salah satu dari 8 gaya remas di atas lalu sentuh squishy!';
+                this.el.squishRiseStatus.textContent = 'Pick any of the 8 squish styles above and press the squishy!';
             }
         }
 
@@ -1246,16 +1248,16 @@ export class ShopkinsSquishyGame {
             this.el.xpText.textContent = lvl.isMax ? 'MAX' : `${lvl.xpInLevel}/${lvl.xpNeededForNext}`;
         }
 
-        const formattedCoins = this.state.coins.toLocaleString('id-ID');
+        const formattedCoins = this.state.coins.toLocaleString('en-US');
         this.el.coins.textContent = formattedCoins;
         if (this.el.phoneCoins) this.el.phoneCoins.textContent = formattedCoins;
         if (this.el.phoneLevelBadge) {
-            this.el.phoneLevelBadge.textContent = `Lv.${lvl.level} • ${unlockedCount}/50 Terbuka`;
+            this.el.phoneLevelBadge.textContent = `Lv.${lvl.level} • ${unlockedCount}/50 Unlocked`;
         }
 
         this.el.reputation.textContent = this.state.reputation.toFixed(1);
-        this.el.day.textContent = `Hari ${this.state.day}`;
-        this.el.clock.textContent = this.state.dayClosed ? 'TUTUP' : this._formatGameClock(':');
+        this.el.day.textContent = `Day ${this.state.day}`;
+        this.el.clock.textContent = this.state.dayClosed ? 'CLOSED' : this._formatGameClock(':');
         if (this.el.phoneClock) this.el.phoneClock.textContent = this._formatGameClock('.');
         this.el.saveStatus.textContent = this.saveStatus;
 
@@ -1265,9 +1267,9 @@ export class ShopkinsSquishyGame {
         }
 
         if (this.el.soundBtn) {
-            this.el.soundBtn.innerHTML = `${this.state.soundEnabled ? ICONS.soundOn : ICONS.soundOff}<span class="hidden sm:inline">${this.state.soundEnabled ? 'ASMR' : 'Mute'}</span>`;
-            this.el.soundBtn.classList.toggle('bg-[#E05338]', this.state.soundEnabled);
-            this.el.soundBtn.classList.toggle('border-[#E05338]', this.state.soundEnabled);
+            this.el.soundBtn.innerHTML = `${this.state.soundEnabled ? ICONS.soundOn : ICONS.soundOff}<span class="hidden sm:inline">${this.state.soundEnabled ? 'ASMR' : 'Muted'}</span>`;
+            this.el.soundBtn.classList.toggle('bg-[#2563EB]', this.state.soundEnabled);
+            this.el.soundBtn.classList.toggle('border-[#60A5FA]', this.state.soundEnabled);
         }
     }
 
@@ -1278,7 +1280,6 @@ export class ShopkinsSquishyGame {
     }
 
     _renderCustomers() {
-        // Priority 1: Show customer holding & squeezing the squishy they just bought!
         if (this.customerInspecting) {
             const { customer, squishy, reactionText } = this.customerInspecting;
             const thumb = getSquishyThumbnail(squishy, 128);
@@ -1286,12 +1287,12 @@ export class ShopkinsSquishyGame {
                 <div class="flex-none -mb-1">
                     ${renderCustomerHoldingSquishy(customer.avatar, thumb, squishy.size)}
                 </div>
-                <div class="speech-card flex-1 max-w-md mb-3 rounded-2xl p-2.5 sm:p-3.5 border-[#16A34A] bg-[#F0FDF4]">
+                <div class="speech-card flex-1 max-w-md mb-3 rounded-2xl p-2.5 sm:p-3.5 border-[#2563EB] bg-[#EFF6FF]">
                     <div class="flex items-center justify-between gap-2">
-                        <span class="font-extrabold text-xs sm:text-sm text-[#166534]">${customer.name} lagi nyobain ${squishy.name}!</span>
-                        <span class="px-2 py-0.5 rounded-md bg-[#16A34A] text-white text-[10px] font-extrabold">Terjual!</span>
+                        <span class="font-extrabold text-xs sm:text-sm text-[#1E3A8A]">${customer.name}</span>
+                        <span class="px-2 py-0.5 rounded-md bg-[#2563EB] text-white text-[10px] font-extrabold">Sold!</span>
                     </div>
-                    <p class="text-xs sm:text-[13.5px] font-bold text-[#14532D] leading-snug mt-1">
+                    <p class="text-xs sm:text-[13.5px] font-bold text-[#0F172A] leading-snug mt-1">
                         "${reactionText}"
                     </p>
                 </div>
@@ -1302,8 +1303,8 @@ export class ShopkinsSquishyGame {
         if (this.state.dayClosed) {
             this.el.customerQueuePills.innerHTML = '';
             this.el.activeCustomerStage.innerHTML = `
-                <div class="mb-4 px-4 py-3 rounded-xl bg-[#1F1713]/90 text-[#F5E8DA] text-xs font-bold border border-white/15 text-center">
-                    Lapak tutup (21:00). Tekan "Buka Lapak Besok" kalau sudah siap jualan lagi!
+                <div class="mb-4 px-4 py-3 rounded-xl bg-[#0F172A]/90 text-[#DBEAFE] text-xs font-bold border border-[#3B82F6]/40 text-center">
+                    Shop closed for the night (21:00). Start the next day whenever you are ready!
                 </div>
             `;
             return;
@@ -1312,8 +1313,8 @@ export class ShopkinsSquishyGame {
         if (this.customers.length === 0) {
             this.el.customerQueuePills.innerHTML = '';
             this.el.activeCustomerStage.innerHTML = `
-                <div class="mb-4 px-4 py-2.5 rounded-xl bg-[#1F1713]/80 backdrop-blur-xs text-[#F5E8DA] text-xs font-bold border border-white/15">
-                    Menunggu pembeli lewat... Pastikan mejamu terisi squishy ya!
+                <div class="mb-4 px-4 py-2.5 rounded-xl bg-[#0F172A]/85 backdrop-blur-xs text-[#DBEAFE] text-xs font-bold border border-[#60A5FA]/30">
+                    Waiting for buyers... Keep your blue display table stocked!
                 </div>
             `;
             return;
@@ -1328,11 +1329,11 @@ export class ShopkinsSquishyGame {
                     <button type="button" data-customer-uid="${c.uid}"
                         class="flex items-center gap-1.5 pl-1 pr-2.5 py-0.5 rounded-full text-[11px] font-extrabold transition-all cursor-pointer ${
                             active
-                                ? 'bg-[#FFFDF9] text-[#1F2329] ring-2 ring-[#EE4D2D] shadow-md'
-                                : 'bg-[#1F1713]/80 text-[#E5D5C5] hover:bg-[#1F1713]'
+                                ? 'bg-white text-[#0F172A] ring-2 ring-[#2563EB] shadow-md'
+                                : 'bg-[#0F172A]/80 text-[#DBEAFE] hover:bg-[#0F172A]'
                         }">
                         ${renderCustomerMiniAvatar(c.avatar, c.isVip)}
-                        <span>#${idx + 1} ${c.name.split(' ')[0]}</span>
+                        <span>#${idx + 1} ${c.name}</span>
                     </button>
                 `;
             }).join('');
@@ -1342,7 +1343,7 @@ export class ShopkinsSquishyGame {
 
         if (!selected) return;
         const pct = Math.max(0, Math.min(100, (selected.patience / selected.maxPatience) * 100));
-        const barColor = pct < 28 ? '#DC2626' : pct < 55 ? '#D97706' : '#16A34A';
+        const barColor = pct < 28 ? '#DC2626' : pct < 55 ? '#F59E0B' : '#2563EB';
 
         const chipsHtml = selected.chips.map((ch) => {
             if (ch.kind === 'scent') {
@@ -1350,15 +1351,12 @@ export class ShopkinsSquishyGame {
                 return `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md" style="background:${s.softBg};color:${s.textColor}">${ch.label}</span>`;
             }
             if (ch.kind === 'ultra' || ch.kind === 'licensed') {
-                return `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-[#EADBFF] text-[#571FA3]">${ch.label}</span>`;
+                return `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-[#EDE9FE] text-[#5B21B6]">${ch.label}</span>`;
             }
             if (ch.kind === 'size') {
-                return `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-[#E0F2FE] text-[#075985]">${ch.label}</span>`;
+                return `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-[#E0F2FE] text-[#0369A1]">${ch.label}</span>`;
             }
-            if (ch.kind === 'common') {
-                return `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-[#EFECE8] text-[#574C46]">${ch.label}</span>`;
-            }
-            return `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-[#FFE0EB] text-[#A61B50]">${ch.label}</span>`;
+            return `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-[#DBEAFE] text-[#1E40AF]">${ch.label}</span>`;
         }).join('');
 
         this.el.activeCustomerStage.innerHTML = `
@@ -1368,17 +1366,16 @@ export class ShopkinsSquishyGame {
             <div class="speech-card flex-1 max-w-md mb-3 rounded-2xl p-2.5 sm:p-3.5">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-1.5 min-w-0">
-                        ${selected.isVip ? `<span class="px-1.5 py-0.5 rounded bg-[#F5B82E] text-[#3B2100] text-[10px] font-extrabold uppercase">Sultan</span>` : ''}
-                        <span class="font-extrabold text-xs sm:text-sm text-[#1F2329] truncate">${selected.name}</span>
-                        <span class="text-[11px] text-[#717680] font-semibold hidden sm:inline">• ${selected.role || 'Pembeli'}</span>
+                        ${selected.isVip ? `<span class="px-1.5 py-0.5 rounded bg-[#F5B82E] text-[#3B2100] text-[10px] font-extrabold uppercase">VIP</span>` : ''}
+                        <span class="font-extrabold text-xs sm:text-sm text-[#0F172A] truncate">${selected.name}</span>
                     </div>
-                    <span class="text-[10px] font-extrabold text-[#B45309] bg-[#FEF3C7] px-2 py-0.5 rounded-md shrink-0">Tap Kasih ↓</span>
+                    <span class="text-[10px] font-extrabold text-[#1D4ED8] bg-[#EFF6FF] px-2 py-0.5 rounded-md shrink-0">Tap Give ↓</span>
                 </div>
-                <p class="text-xs sm:text-[13.5px] font-semibold text-[#1F2329] leading-snug mt-1">
+                <p class="text-xs sm:text-[13.5px] font-semibold text-[#0F172A] leading-snug mt-1">
                     "${selected.requestText}"
                 </p>
                 <div class="flex flex-wrap gap-1.5 mt-2">${chipsHtml}</div>
-                <div class="mt-2 h-1.5 w-full bg-[#ECE6DF] rounded-full overflow-hidden">
+                <div class="mt-2 h-1.5 w-full bg-[#E2E8F0] rounded-full overflow-hidden">
                     <div data-patience-bar="${selected.uid}" class="h-full rounded-full transition-[width] duration-200" style="width:${pct}%;background:${barColor}"></div>
                 </div>
             </div>
@@ -1393,16 +1390,16 @@ export class ShopkinsSquishyGame {
         }
 
         this.el.autoCashierWidget.innerHTML = `
-            <div class="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-white bg-[#1F1713]/85 backdrop-blur-xs border border-white/20 pl-1.5 pr-2.5 py-1 rounded-full shadow-md">
+            <div class="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-white bg-[#0F172A]/85 backdrop-blur-xs border border-[#60A5FA]/40 pl-1.5 pr-2.5 py-1 rounded-full shadow-md">
                 <span class="relative flex items-center justify-center w-5 h-5">
                     <svg viewBox="0 0 24 24" class="w-5 h-5 -rotate-90">
                         <circle cx="12" cy="12" r="9" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="3"/>
-                        <circle id="auto-cashier-ring" cx="12" cy="12" r="9" fill="none" stroke="#4ADE80" stroke-width="3"
+                        <circle id="auto-cashier-ring" cx="12" cy="12" r="9" fill="none" stroke="#38BDF8" stroke-width="3"
                             stroke-dasharray="56.5" stroke-dashoffset="56.5" stroke-linecap="round"/>
                     </svg>
                 </span>
-                <span>${spec.level === 1 ? 'Mbak Sari' : 'Kasir POS'}</span>
-                <span id="auto-cashier-status" class="text-[10px] font-semibold text-[#A7F3D0]">Siaga</span>
+                <span>${spec.level === 1 ? 'Auto-Cashier' : 'Smart POS'}</span>
+                <span id="auto-cashier-status" class="text-[10px] font-semibold text-[#93C5FD]">Ready</span>
             </div>
         `;
     }
@@ -1414,7 +1411,7 @@ export class ShopkinsSquishyGame {
         const circumference = 56.5;
         const progress = Math.min(1, this.autoCashierProgress / spec.intervalSec);
         ring.style.strokeDashoffset = String(circumference * (1 - progress));
-        status.textContent = working ? 'Melayani...' : 'Siaga';
+        status.textContent = working ? 'Serving...' : 'Ready';
     }
 
     _renderRackViewTabs() {
@@ -1422,15 +1419,15 @@ export class ShopkinsSquishyGame {
         const glassOccupied = this.state.glassShelves.filter(Boolean).length;
         if (this.el.btnRackGlass) {
             this.el.btnRackGlass.innerHTML = glassUnlocked
-                ? `${ICONS.glass} <span>Etalase Kaca (${glassOccupied}/${this.state.glassShelves.length})</span>`
-                : `${ICONS.lock} <span>Etalase Kaca</span>`;
+                ? `${ICONS.glass} <span>Glass Case (${glassOccupied}/${this.state.glassShelves.length})</span>`
+                : `${ICONS.lock} <span>Glass Case</span>`;
         }
 
         this.el.rackViewBtns.forEach((btn) => {
             const active = btn.dataset.rackView === this.rackView;
             btn.className = active
-                ? 'rack-view-btn px-3 py-1 rounded-lg text-xs font-extrabold bg-[#FFF8EE] text-[#4A2B13] shadow-xs cursor-pointer flex items-center gap-1'
-                : 'rack-view-btn px-3 py-1 rounded-lg text-xs font-bold bg-[#543219]/75 text-[#EAD5C0] hover:bg-[#543219] cursor-pointer flex items-center gap-1';
+                ? 'rack-view-btn px-3 py-1 rounded-lg text-xs font-extrabold bg-white text-[#1E3A8A] shadow-xs cursor-pointer flex items-center gap-1'
+                : 'rack-view-btn px-3 py-1 rounded-lg text-xs font-bold bg-[#1E3A8A]/75 text-[#DBEAFE] hover:bg-[#1E3A8A] cursor-pointer flex items-center gap-1';
         });
     }
 
@@ -1440,13 +1437,13 @@ export class ShopkinsSquishyGame {
         if (!slot) {
             return `
                 <button type="button" data-slot-index="${index}"
-                    class="group flex flex-col items-center justify-center p-3 rounded-xl border-2 border-dashed min-h-[144px] transition-all cursor-pointer ${
+                    class="group flex flex-col items-center justify-center p-3 rounded-xl border-2 border-dashed min-h-[148px] transition-all cursor-pointer ${
                         isGlass
-                            ? 'border-[#6AB7E6] bg-white/55 hover:bg-white/85 text-[#1F5E87]'
-                            : 'border-[#9E7147] bg-[#F5E4CE]/65 hover:bg-[#FFF8EE] text-[#6E4726]'
+                            ? 'border-[#38BDF8] bg-white/60 hover:bg-white/90 text-[#0369A1]'
+                            : 'border-[#60A5FA] bg-white/55 hover:bg-white/90 text-[#1D4ED8]'
                     }">
-                    <span class="w-9 h-9 rounded-full flex items-center justify-center bg-white/80 border border-current/25 text-lg font-extrabold group-hover:scale-105 transition-transform">+</span>
-                    <span class="text-xs font-extrabold mt-1.5">Isi Pajangan</span>
+                    <span class="w-9 h-9 rounded-full flex items-center justify-center bg-white border border-current/25 text-lg font-extrabold group-hover:scale-105 transition-transform">+</span>
+                    <span class="text-xs font-extrabold mt-1.5">Add Squishy</span>
                 </button>
             `;
         }
@@ -1470,27 +1467,27 @@ export class ShopkinsSquishyGame {
 
         return `
             <div data-slot-index="${index}"
-                class="${isGlass ? 'glass-slot-card' : 'wooden-tray-slot'} relative flex flex-col p-2.5 rounded-xl transition-transform cursor-pointer">
+                class="${isGlass ? 'glass-slot-card' : 'blue-tray-slot'} relative flex flex-col p-2.5 rounded-xl transition-transform cursor-pointer">
                 <div class="flex items-center justify-between gap-1">
                     ${matchGrade === 'perfect'
-                        ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-[#16A34A] text-white">Cocok!</span>`
-                        : `<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-[#F5ECE0] text-[#785333]">${displayPrice} Koin</span>`
+                        ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-[#2563EB] text-white">Match!</span>`
+                        : `<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-[#EFF6FF] text-[#1E40AF]">${displayPrice} Coins</span>`
                     }
                     <div class="flex items-center gap-1">
                         ${slot.multiStyleDemo
-                            ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-[#DCFCE7] text-[#15803D]" title="Bonus Combo ASMR +28%">+28%</span>`
+                            ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-[#DBEAFE] text-[#1D4ED8]" title="ASMR Combo +28%">+28%</span>`
                             : slot.squishedDemo
-                                ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-[#FEF3C7] text-[#B45309]" title="Bonus Tip ASMR +15%">+Tip</span>`
+                                ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-[#E0F2FE] text-[#0369A1]" title="Squish Tip +15%">+Tip</span>`
                                 : ''
                         }
                         ${canMoveGlass ? `
-                            <button type="button" data-slot-action="move-glass" data-slot-index="${index}" title="Pindah ke Etalase Kaca"
+                            <button type="button" data-slot-action="move-glass" data-slot-index="${index}" title="Move to Glass Case"
                                 class="w-6 h-6 rounded-md bg-sky-100 text-sky-700 hover:bg-sky-200 flex items-center justify-center text-[11px] font-extrabold cursor-pointer">
                                 ❖
                             </button>
                         ` : ''}
-                        <button type="button" data-slot-action="return" data-slot-index="${index}" title="Simpan ke Gudang"
-                            class="w-6 h-6 rounded-md bg-[#F3EFEA] text-[#6E5D53] hover:bg-[#E5DDD4] flex items-center justify-center text-xs font-bold cursor-pointer">
+                        <button type="button" data-slot-action="return" data-slot-index="${index}" title="Return to Stock"
+                            class="w-6 h-6 rounded-md bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0] flex items-center justify-center text-xs font-bold cursor-pointer">
                             ↩
                         </button>
                     </div>
@@ -1498,25 +1495,25 @@ export class ShopkinsSquishyGame {
 
                 <div class="flex flex-col items-center my-1">
                     <img src="${thumb}" alt="${squishy.name}" class="${imgSizeClass} object-contain" />
-                    <div class="text-xs font-extrabold text-[#1F2329] text-center leading-tight line-clamp-1 mt-0.5">${squishy.name}</div>
+                    <div class="text-xs font-extrabold text-[#0F172A] text-center leading-tight line-clamp-1 mt-0.5">${squishy.name}</div>
                     <div class="flex flex-wrap items-center justify-center gap-1 mt-1">
                         <span class="px-1.5 py-0.2 rounded text-[9px] font-extrabold" style="background:${brand.bg};color:${brand.text}">${brand.label}</span>
                         <span class="px-1.5 py-0.2 rounded text-[9px] font-bold" style="background:${sizeMeta.bg};color:${sizeMeta.text}">${sizeMeta.label}</span>
                     </div>
                     <div class="flex items-center gap-1 mt-0.5">
                         <span class="w-2 h-2 rounded-full shrink-0" style="background:${scent.color}"></span>
-                        <span class="text-[10px] font-bold text-[#5C534E] truncate">${scent.label} • ${rise.shortLabel}</span>
+                        <span class="text-[10px] font-bold text-[#475569] truncate">${scent.label} • ${rise.shortLabel}</span>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-1.5 mt-auto pt-1.5">
                     <button type="button" data-slot-action="test" data-slot-index="${index}"
-                        class="btn-tactile btn-squish-amber py-1.5 px-2 rounded-lg text-[11px] font-extrabold cursor-pointer text-center">
-                        Remas
+                        class="btn-tactile btn-squish-sky py-1.5 px-2 rounded-lg text-[11px] font-extrabold cursor-pointer text-center">
+                        Squish
                     </button>
                     <button type="button" data-slot-action="sell" data-slot-index="${index}"
-                        class="btn-tactile btn-sell-green py-1.5 px-2 rounded-lg text-[11px] font-extrabold cursor-pointer text-center">
-                        Kasih
+                        class="btn-tactile btn-primary-blue py-1.5 px-2 rounded-lg text-[11px] font-extrabold cursor-pointer text-center">
+                        Give
                     </button>
                 </div>
             </div>
@@ -1547,16 +1544,16 @@ export class ShopkinsSquishyGame {
                 return;
             }
             this.el.glassCaseSection.innerHTML = `
-                <div class="rounded-2xl border-2 border-[#7CC4EE] bg-[#EDF8FF] p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                <div class="rounded-2xl border-2 border-[#38BDF8] bg-[#F0F9FF] p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                     <div>
-                        <div class="font-extrabold text-sm text-[#164263] flex items-center gap-1.5">
-                            ${ICONS.lock} Belum Punya Etalase Kaca
+                        <div class="font-extrabold text-sm text-[#0C4A6E] flex items-center gap-1.5">
+                            ${ICONS.lock} Crystal Glass Showcase Locked
                         </div>
-                        <p class="text-xs text-[#3D6785] mt-0.5">Beli Etalase Kaca Aluminium supaya squishy bebas debu, <strong>harga jual +35%</strong>, dan didatangi Kolektor Sultan!</p>
+                        <p class="text-xs text-[#0369A1] mt-0.5">Unlock the Glass Showcase for <strong>+35% sell price</strong> and attract VIP Grail Buyers!</p>
                     </div>
                     <button type="button" data-jump-upgrades
-                        class="btn-tactile btn-primary-orange px-4 py-2.5 rounded-xl text-xs font-extrabold shrink-0 cursor-pointer">
-                        Beli di Upgrade (${GLASS_CASE_LEVELS[1].cost} Koin)
+                        class="btn-tactile btn-primary-blue px-4 py-2.5 rounded-xl text-xs font-extrabold shrink-0 cursor-pointer">
+                        Unlock in Upgrades (${GLASS_CASE_LEVELS[1].cost} Coins)
                     </button>
                 </div>
             `;
@@ -1567,9 +1564,9 @@ export class ShopkinsSquishyGame {
             <div class="glass-showcase-box rounded-2xl p-3">
                 <div class="flex items-center justify-between mb-2">
                     <div class="flex items-center gap-1.5">
-                        <span class="text-[#165A8A]">${ICONS.glass}</span>
-                        <h3 class="font-extrabold text-xs sm:text-sm text-[#133F61]">${spec.name}</h3>
-                        <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-[#FDE68A] text-[#78350F]">+${Math.round(spec.priceBonus * 100)}% Harga</span>
+                        <span class="text-[#0369A1]">${ICONS.glass}</span>
+                        <h3 class="font-extrabold text-xs sm:text-sm text-[#0C4A6E]">${spec.name}</h3>
+                        <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-[#2563EB] text-white">+${Math.round(spec.priceBonus * 100)}% Price</span>
                     </div>
                 </div>
                 <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5">
@@ -1609,13 +1606,13 @@ export class ShopkinsSquishyGame {
 
         if (entries.length === 0) {
             this.el.dockContent.innerHTML = `
-                <div class="bg-white rounded-2xl border border-[#E5E7EB] p-6 text-center mt-2">
-                    <div class="w-12 h-12 rounded-2xl bg-[#FFF1EE] text-[#EE4D2D] flex items-center justify-center mx-auto mb-2.5">${ICONS.box}</div>
-                    <h4 class="font-extrabold text-sm text-[#1F2329]">Kardus Gudang Kosong</h4>
-                    <p class="text-xs text-[#6B7280] mt-1 mb-4">Kulakan dari 50 koleksi squishy di tab Belanja dulu yuk!</p>
+                <div class="bg-white rounded-2xl border border-[#E2E8F0] p-6 text-center mt-2">
+                    <div class="w-12 h-12 rounded-2xl bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center mx-auto mb-2.5">${ICONS.box}</div>
+                    <h4 class="font-extrabold text-sm text-[#0F172A]">Stockroom Empty</h4>
+                    <p class="text-xs text-[#64748B] mt-1 mb-4">Order from 50 boutique &amp; Marvel squishies in the Catalog tab!</p>
                     <button type="button" data-jump-supplier
-                        class="btn-tactile btn-primary-orange px-4 py-2.5 rounded-xl text-xs font-extrabold cursor-pointer">
-                        Belanja Stok Sekarang
+                        class="btn-tactile btn-primary-blue px-4 py-2.5 rounded-xl text-xs font-extrabold cursor-pointer">
+                        Open Catalog
                     </button>
                 </div>
             `;
@@ -1624,34 +1621,34 @@ export class ShopkinsSquishyGame {
 
         const cards = entries.map(([itemId, qty]) => {
             const sq = getSquishyById(itemId);
-            const scent = SCENTS[sq.scent];
-            const rise = RISE_TIERS[sq.rise];
+            const brand = BRANDS[sq.brand || 'common'];
+            const sizeMeta = SIZES[sq.size || 'medium'];
             return `
-                <div class="p-3 rounded-xl bg-white border border-[#E5E7EB] flex items-center gap-3">
-                    <div class="relative shrink-0 bg-[#F9FAFB] rounded-xl p-1 border border-[#F3F4F6]">
+                <div class="p-3 rounded-xl bg-white border border-[#E2E8F0] flex items-center gap-3">
+                    <div class="relative shrink-0 bg-[#F8FAFC] rounded-xl p-1 border border-[#E2E8F0]">
                         <img src="${getSquishyThumbnail(sq, 96)}" alt="${sq.name}" class="w-14 h-14 object-contain" />
-                        <span class="absolute -top-1.5 -right-1.5 px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#1F2329] text-white">×${qty}</span>
+                        <span class="absolute -top-1.5 -right-1.5 px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#1E3A8A] text-white">×${qty}</span>
                     </div>
                     <div class="min-w-0 flex-1">
-                        <div class="font-extrabold text-xs sm:text-sm text-[#1F2329] truncate">${sq.name}</div>
+                        <div class="font-extrabold text-xs sm:text-sm text-[#0F172A] truncate">${sq.name}</div>
                         <div class="flex flex-wrap gap-1 mt-1">
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded" style="background:${scent.softBg};color:${scent.textColor}">${scent.label}</span>
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded" style="background:${rise.badgeBg};color:${rise.badgeText}">${rise.shortLabel}</span>
+                            <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded" style="background:${brand.bg};color:${brand.text}">${brand.label}</span>
+                            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded" style="background:${sizeMeta.bg};color:${sizeMeta.text}">${sizeMeta.label}</span>
                         </div>
                         <div class="flex flex-wrap gap-1.5 mt-2">
                             <button type="button" data-place-item="${sq.id}" data-place-zone="main"
-                                class="px-3 py-1.5 rounded-lg text-[11px] font-extrabold bg-[#EE4D2D] text-white hover:bg-[#D73E1F] cursor-pointer">
-                                + Pajang Meja
+                                class="px-3 py-1.5 rounded-lg text-[11px] font-extrabold bg-[#2563EB] text-white hover:bg-[#1D4ED8] cursor-pointer">
+                                + Table
                             </button>
                             ${hasGlass ? `
                                 <button type="button" data-place-item="${sq.id}" data-place-zone="glass"
                                     class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold bg-[#0284C7] text-white hover:bg-[#0369A1] cursor-pointer">
-                                    + Etalase
+                                    + Glass
                                 </button>
                             ` : ''}
                             <button type="button" data-squish-test-id="${sq.id}" data-test-mode="stock"
-                                class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-[#FEF3C7] text-[#92400E] cursor-pointer">
-                                Remas
+                                class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold bg-[#EFF6FF] text-[#1D4ED8] cursor-pointer">
+                                Squish
                             </button>
                         </div>
                     </div>
@@ -1660,11 +1657,11 @@ export class ShopkinsSquishyGame {
         }).join('');
 
         this.el.dockContent.innerHTML = `
-            <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-[#E5E7EB]">
-                <span class="text-xs font-bold text-[#4B5563]">Stok siap dipajang</span>
+            <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-[#E2E8F0]">
+                <span class="text-xs font-bold text-[#475569]">Ready to display</span>
                 <button type="button" data-auto-arrange
-                    class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-[#16A34A] text-white hover:bg-[#15803D] cursor-pointer">
-                    Pajang Semua
+                    class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-[#2563EB] text-white hover:bg-[#1D4ED8] cursor-pointer">
+                    Auto-Fill Table
                 </button>
             </div>
             <div class="space-y-2">${cards}</div>
@@ -1674,10 +1671,10 @@ export class ShopkinsSquishyGame {
     _renderSupplierTab() {
         const lvlInfo = this._getPlayerLevelInfo();
         const filters = [
-            { id: 'all', label: 'Semua (50)' },
-            { id: 'unlocked', label: `Terbuka (${SQUISHY_CATALOG.filter((s) => s.unlockLevel <= lvlInfo.level).length})` },
+            { id: 'all', label: 'All (50)' },
+            { id: 'unlocked', label: `Unlocked (${SQUISHY_CATALOG.filter((s) => s.unlockLevel <= lvlInfo.level).length})` },
+            { id: 'hero', label: 'Marvel Heroes' },
             { id: 'licensed', label: 'Licensed' },
-            { id: 'common', label: 'Common' },
             { id: 'mini', label: 'Mini' },
             { id: 'medium', label: 'Medium' },
             { id: 'jumbo', label: 'Jumbo' },
@@ -1697,24 +1694,24 @@ export class ShopkinsSquishyGame {
             <button type="button" data-supplier-filter="${f.id}"
                 class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold cursor-pointer ${
                     this.supplierFilter === f.id
-                        ? 'bg-[#EE4D2D] text-white'
-                        : 'bg-white border border-[#E5E7EB] text-[#4B5563]'
+                        ? 'bg-[#2563EB] text-white'
+                        : 'bg-white border border-[#E2E8F0] text-[#475569]'
                 }">
                 ${f.label}
             </button>
         `).join('');
 
         const levelBanner = `
-            <div class="bg-white border border-[#E5E7EB] rounded-xl p-2.5">
-                <div class="flex items-center justify-between text-[11px] font-extrabold text-[#1F2329]">
+            <div class="bg-white border border-[#BFDBFE] rounded-xl p-2.5">
+                <div class="flex items-center justify-between text-[11px] font-extrabold text-[#0F172A]">
                     <span>Level ${lvlInfo.level} • ${lvlInfo.title}</span>
-                    <span class="text-[#16A34A]">${lvlInfo.isMax ? 'MAX LEVEL' : `${lvlInfo.xpInLevel}/${lvlInfo.xpNeededForNext} XP`}</span>
+                    <span class="text-[#2563EB]">${lvlInfo.isMax ? 'MAX LEVEL' : `${lvlInfo.xpInLevel}/${lvlInfo.xpNeededForNext} XP`}</span>
                 </div>
-                <div class="mt-1.5 h-1.5 bg-[#E5E7EB] rounded-full overflow-hidden">
-                    <div class="h-full bg-[#16A34A] rounded-full" style="width:${lvlInfo.progressPct}%"></div>
+                <div class="mt-1.5 h-1.5 bg-[#DBEAFE] rounded-full overflow-hidden">
+                    <div class="h-full bg-[#2563EB] rounded-full" style="width:${lvlInfo.progressPct}%"></div>
                 </div>
-                <div class="text-[10.5px] text-[#6B7280] mt-1">
-                    ${lvlInfo.isMax ? 'Semua 50 squishy sudah terbuka!' : `Layani pembeli buat buka: <strong>${lvlInfo.nextUnlockSummary}</strong>`}
+                <div class="text-[10.5px] text-[#64748B] mt-1">
+                    ${lvlInfo.isMax ? 'All 50 squishies unlocked!' : `Serve buyers to unlock: <strong>${lvlInfo.nextUnlockSummary}</strong>`}
                 </div>
             </div>
         `;
@@ -1730,15 +1727,15 @@ export class ShopkinsSquishyGame {
             const ownedCount = this.state.inventory[sq.id] || 0;
 
             return `
-                <div class="p-3 rounded-xl border ${unlocked ? 'bg-white border-[#E5E7EB]' : 'bg-[#ECEEF1] border-dashed border-[#CBD5E1] opacity-90'}">
+                <div class="p-3 rounded-xl border ${unlocked ? 'bg-white border-[#E2E8F0]' : 'bg-[#E2E8F0]/65 border-dashed border-[#CBD5E1] opacity-90'}">
                     <div class="flex items-start gap-3">
-                        <div class="bg-[#F9FAFB] rounded-xl p-1 border border-[#F3F4F6] shrink-0">
+                        <div class="bg-[#F8FAFC] rounded-xl p-1 border border-[#E2E8F0] shrink-0">
                             <img src="${getSquishyThumbnail(sq, 96)}" alt="${sq.name}" class="w-14 h-14 object-contain ${unlocked ? '' : 'grayscale-[50%]'}" />
                         </div>
                         <div class="min-w-0 flex-1">
                             <div class="flex items-center justify-between gap-1">
-                                <h4 class="font-extrabold text-xs sm:text-sm text-[#1F2329] truncate">${sq.name}</h4>
-                                ${ownedCount > 0 ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-[#F3F4F6] text-[#374151]">Gudang: ${ownedCount}</span>` : ''}
+                                <h4 class="font-extrabold text-xs sm:text-sm text-[#0F172A] truncate">${sq.name}</h4>
+                                ${ownedCount > 0 ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-[#EFF6FF] text-[#1D4ED8]">In Stock: ${ownedCount}</span>` : ''}
                             </div>
                             <div class="flex flex-wrap gap-1 mt-1">
                                 <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded" style="background:${brand.bg};color:${brand.text}">${sq.licenseType === 'licensed' ? `★ ${brand.label}` : 'Common'}</span>
@@ -1747,30 +1744,30 @@ export class ShopkinsSquishyGame {
                                 <span class="text-[10px] font-bold px-1.5 py-0.5 rounded" style="background:${rise.badgeBg};color:${rise.badgeText}">${rise.shortLabel}</span>
                             </div>
                             <div class="flex items-center justify-between text-[11px] mt-1.5">
-                                <span class="text-[#6B7280]">Modal: <strong class="text-[#1F2329]">${sq.buyPrice}</strong></span>
-                                <span class="text-[#16A34A] font-extrabold">Jual ~${sq.sellPrice}</span>
+                                <span class="text-[#64748B]">Cost: <strong class="text-[#0F172A]">${sq.buyPrice}</strong></span>
+                                <span class="text-[#2563EB] font-extrabold">Sell ~${sq.sellPrice}</span>
                             </div>
                         </div>
                     </div>
-                    <div class="flex items-center justify-between gap-2 mt-2.5 pt-2 border-t border-[#F3F4F6]">
+                    <div class="flex items-center justify-between gap-2 mt-2.5 pt-2 border-t border-[#F1F5F9]">
                         <button type="button" data-squish-test-id="${sq.id}" data-test-mode="supplier"
-                            class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold bg-[#FEF3C7] text-[#92400E] hover:bg-[#FDE68A] cursor-pointer">
-                            8 Gaya Remas
+                            class="px-3 py-1.5 rounded-lg text-[11px] font-extrabold bg-[#EFF6FF] text-[#1D4ED8] hover:bg-[#DBEAFE] cursor-pointer">
+                            Squish
                         </button>
                         ${unlocked ? `
                             <div class="flex items-center gap-1.5">
                                 <button type="button" data-buy-id="${sq.id}" data-buy-qty="1" ${!canBuy1 ? 'disabled' : ''}
-                                    class="btn-tactile btn-primary-orange px-3 py-1.5 rounded-lg text-[11px] font-extrabold disabled:opacity-40 cursor-pointer">
-                                    Beli +1 (${sq.buyPrice})
+                                    class="btn-tactile btn-primary-blue px-3 py-1.5 rounded-lg text-[11px] font-extrabold disabled:opacity-40 cursor-pointer">
+                                    Buy +1 (${sq.buyPrice})
                                 </button>
                                 <button type="button" data-buy-id="${sq.id}" data-buy-qty="3" ${!canBuy3 ? 'disabled' : ''}
-                                    class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold bg-[#1F2329] text-white disabled:opacity-35 cursor-pointer">
+                                    class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold bg-[#0F172A] text-white disabled:opacity-35 cursor-pointer">
                                     ×3
                                 </button>
                             </div>
                         ` : `
                             <span class="inline-flex items-center gap-1 text-[11px] font-extrabold text-[#64748B]">
-                                ${ICONS.lock} Buka di Lv.${sq.unlockLevel}
+                                ${ICONS.lock} Unlocks Lv.${sq.unlockLevel}
                             </span>
                         `}
                     </div>
@@ -1796,11 +1793,11 @@ export class ShopkinsSquishyGame {
             {
                 key: 'shopLevel',
                 icon: ICONS.shop,
-                accentBg: 'bg-[#FFF1EE] text-[#EE4D2D]',
-                category: 'Perluas Tempat',
+                accentBg: 'bg-[#EFF6FF] text-[#2563EB]',
+                category: 'Store Expansion',
                 currentLabel: `Lv.${u.shopLevel}`,
-                nextTitle: nextShop ? nextShop.name : 'Toko Pusat Maksimal',
-                nextDesc: nextShop ? nextShop.subtitle : '16 slot pajangan & bonus harga +35% aktif!',
+                nextTitle: nextShop ? nextShop.name : 'Max Flagship Reached',
+                nextDesc: nextShop ? nextShop.subtitle : '16 display slots & +35% sell price bonus active!',
                 cost: nextShop ? nextShop.cost : 0,
                 maxed: !nextShop,
             },
@@ -1808,32 +1805,32 @@ export class ShopkinsSquishyGame {
                 key: 'glassLevel',
                 icon: ICONS.glass,
                 accentBg: 'bg-sky-100 text-sky-700',
-                category: 'Etalase Kaca',
-                currentLabel: u.glassLevel === 0 ? 'Belum Ada' : `Lv.${u.glassLevel}`,
-                nextTitle: nextGlass ? nextGlass.name : 'Etalase Lampu Sorot Aktif',
-                nextDesc: nextGlass ? nextGlass.subtitle : '6 slot etalase kaca +60% harga jual sudah aktif!',
+                category: 'Glass Showcase',
+                currentLabel: u.glassLevel === 0 ? 'Locked' : `Lv.${u.glassLevel}`,
+                nextTitle: nextGlass ? nextGlass.name : 'Sapphire LED Showcase Active',
+                nextDesc: nextGlass ? nextGlass.subtitle : '6 LED glass slots & +60% sell price bonus active!',
                 cost: nextGlass ? nextGlass.cost : 0,
                 maxed: !nextGlass,
             },
             {
                 key: 'autoCashierLevel',
                 icon: ICONS.robot,
-                accentBg: 'bg-emerald-100 text-emerald-700',
-                category: 'Kasir Otomatis',
-                currentLabel: u.autoCashierLevel === 0 ? 'Jaga Sendiri' : `Lv.${u.autoCashierLevel}`,
-                nextTitle: nextCashier ? nextCashier.name : 'Kasir POS Maksimal',
-                nextDesc: nextCashier ? nextCashier.subtitle : 'Melayani pembeli otomatis dengan kecepatan penuh!',
+                accentBg: 'bg-indigo-100 text-indigo-700',
+                category: 'Auto-Cashier',
+                currentLabel: u.autoCashierLevel === 0 ? 'None' : `Lv.${u.autoCashierLevel}`,
+                nextTitle: nextCashier ? nextCashier.name : 'Smart POS Pro Active',
+                nextDesc: nextCashier ? nextCashier.subtitle : 'Serving buyers automatically at max speed!',
                 cost: nextCashier ? nextCashier.cost : 0,
                 maxed: !nextCashier,
             },
             {
                 key: 'ambienceLevel',
                 icon: ICONS.sparkle,
-                accentBg: 'bg-purple-100 text-purple-700',
-                category: 'Fasilitas Lapak',
+                accentBg: 'bg-cyan-100 text-cyan-700',
+                category: 'Boutique Decor',
                 currentLabel: `Lv.${u.ambienceLevel}`,
-                nextTitle: nextAmbience ? nextAmbience.name : 'Fasilitas Lengkap',
-                nextDesc: nextAmbience ? nextAmbience.subtitle : 'Pembeli sangat sabar & bintang cepat naik!',
+                nextTitle: nextAmbience ? nextAmbience.name : 'Full Boutique Ambience',
+                nextDesc: nextAmbience ? nextAmbience.subtitle : 'Max buyer patience & faster star growth!',
                 cost: nextAmbience ? nextAmbience.cost : 0,
                 maxed: !nextAmbience,
             },
@@ -1844,32 +1841,32 @@ export class ShopkinsSquishyGame {
         const upgrades = this._getUpgradesList();
         const lvl = this._getPlayerLevelInfo();
         this.el.dockContent.innerHTML = `
-            <div class="bg-[#EEFBF3] border border-[#BBF7D0] text-[#166534] rounded-xl p-2.5 text-[11px] font-bold">
-                Katalog 50 Squishy sekarang otomatis terbuka sesuai <strong>Poin Level</strong> dari melayani pembeli (saat ini Lv.${lvl.level}). Upgrade di bawah khusus perluasan lapak, etalase &amp; kasir!
+            <div class="bg-[#EFF6FF] border border-[#BFDBFE] text-[#1E3A8A] rounded-xl p-2.5 text-[11px] font-bold">
+                All 50 Squishies unlock automatically as you serve buyers and gain <strong>Level XP</strong> (currently Lv.${lvl.level}). Use coins below to expand your blue boutique!
             </div>
             <div class="space-y-2">
                 ${upgrades.map((item) => {
                     const canAfford = !item.maxed && this.state.coins >= item.cost;
                     return `
-                        <div class="p-3.5 rounded-xl bg-white border ${canAfford ? 'border-[#EE4D2D]' : 'border-[#E5E7EB]'}">
+                        <div class="p-3.5 rounded-xl bg-white border ${canAfford ? 'border-[#2563EB]' : 'border-[#E2E8F0]'}">
                             <div class="flex items-start gap-3">
                                 <div class="w-10 h-10 rounded-xl ${item.accentBg} flex items-center justify-center shrink-0">${item.icon}</div>
                                 <div class="min-w-0 flex-1">
                                     <div class="flex items-center justify-between gap-1">
-                                        <span class="text-[10px] font-extrabold uppercase tracking-wide text-[#6B7280]">${item.category}</span>
-                                        <span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-[#F3F4F6] text-[#374151]">${item.currentLabel}</span>
+                                        <span class="text-[10px] font-extrabold uppercase tracking-wide text-[#64748B]">${item.category}</span>
+                                        <span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-[#F1F5F9] text-[#334155]">${item.currentLabel}</span>
                                     </div>
-                                    <h4 class="font-extrabold text-sm text-[#1F2329] mt-0.5">${item.nextTitle}</h4>
-                                    <p class="text-xs text-[#6B7280] leading-snug mt-0.5">${item.nextDesc}</p>
+                                    <h4 class="font-extrabold text-sm text-[#0F172A] mt-0.5">${item.nextTitle}</h4>
+                                    <p class="text-xs text-[#64748B] leading-snug mt-0.5">${item.nextDesc}</p>
                                 </div>
                             </div>
-                            <div class="mt-3 pt-2.5 border-t border-[#F3F4F6] flex justify-end">
+                            <div class="mt-3 pt-2.5 border-t border-[#F1F5F9] flex justify-end">
                                 ${item.maxed ? `
-                                    <span class="inline-flex items-center gap-1 text-xs font-extrabold text-[#16A34A]">${ICONS.check} Sudah Mentok</span>
+                                    <span class="inline-flex items-center gap-1 text-xs font-extrabold text-[#2563EB]">${ICONS.check} Maxed Out</span>
                                 ` : `
                                     <button type="button" data-upgrade-key="${item.key}" ${!canAfford ? 'disabled' : ''}
-                                        class="btn-tactile ${canAfford ? 'btn-primary-orange' : 'bg-[#E5E7EB] text-[#9CA3AF] cursor-not-allowed'} px-4 py-2 rounded-xl text-xs font-extrabold cursor-pointer">
-                                        Upgrade • ${item.cost.toLocaleString('id-ID')} Koin
+                                        class="btn-tactile ${canAfford ? 'btn-primary-blue' : 'bg-[#E2E8F0] text-[#94A3B8] cursor-not-allowed'} px-4 py-2 rounded-xl text-xs font-extrabold cursor-pointer">
+                                        Upgrade • ${item.cost.toLocaleString('en-US')} Coins
                                     </button>
                                 `}
                             </div>
@@ -1882,9 +1879,9 @@ export class ShopkinsSquishyGame {
 
     _showToast(message, type = 'info') {
         const colors = {
-            success: 'bg-[#166534] text-white border-[#14532D]',
+            success: 'bg-[#1D4ED8] text-white border-[#1E3A8A]',
             warn: 'bg-[#B45309] text-white border-[#92400E]',
-            info: 'bg-[#1F2329] text-white border-[#111827]',
+            info: 'bg-[#0F172A] text-white border-[#1E293B]',
         };
         const toast = document.createElement('div');
         toast.className = `toast-pop px-3.5 py-2 rounded-xl border text-xs font-bold shadow-lg ${colors[type] || colors.info}`;
@@ -1900,8 +1897,8 @@ export class ShopkinsSquishyGame {
         const el = document.createElement('div');
         el.className = 'coin-float-pop pointer-events-none flex flex-col items-center';
         el.innerHTML = `
-            <span class="font-display font-bold text-xl text-[#FBBF24] drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">${text}</span>
-            ${subtext ? `<span class="text-[11px] font-extrabold text-white bg-[#16A34A] px-2.5 py-0.5 rounded-full shadow">${subtext}</span>` : ''}
+            <span class="font-display font-bold text-xl text-[#FDE047] drop-shadow-[0_2px_4px_rgba(15,23,42,0.9)]">${text}</span>
+            ${subtext ? `<span class="text-[11px] font-extrabold text-white bg-[#2563EB] px-2.5 py-0.5 rounded-full shadow">${subtext}</span>` : ''}
         `;
         this.el.floatingCoinsLayer.appendChild(el);
         setTimeout(() => el.remove(), 1350);

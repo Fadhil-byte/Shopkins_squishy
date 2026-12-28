@@ -24,8 +24,8 @@ body {
     height: 100dvh;
     overflow: hidden;
     overscroll-behavior: none;
-    background: #141110;
-    color: #1F2329;
+    background: #0B132B;
+    color: #0F172A;
     font-family: var(--font-sans);
     user-select: none;
     -webkit-user-select: none;
@@ -35,7 +35,7 @@ body {
     font-family: var(--font-display);
 }
 
-/* Tactile 3D physical game buttons (grounded indie game feel, not flat AI glass) */
+/* Tactile 3D Blue Boutique Buttons */
 .btn-tactile {
     transition: transform 80ms ease, box-shadow 80ms ease, background-color 140ms ease;
 }
@@ -43,117 +43,115 @@ body {
     transform: translateY(2px);
 }
 
-.btn-primary-orange {
-    background: #EE4D2D;
+.btn-primary-blue {
+    background: #2563EB;
     color: #FFFFFF;
-    box-shadow: 0 3px 0 #B83218;
+    box-shadow: 0 3px 0 #1E3A8A;
 }
-.btn-primary-orange:hover:not(:disabled) {
-    background: #DF4122;
+.btn-primary-blue:hover:not(:disabled) {
+    background: #1D4ED8;
 }
-.btn-primary-orange:active:not(:disabled) {
-    box-shadow: 0 1px 0 #B83218;
+.btn-primary-blue:active:not(:disabled) {
+    box-shadow: 0 1px 0 #1E3A8A;
 }
 
-.btn-sell-green {
-    background: #16A34A;
+.btn-give-teal {
+    background: #0284C7;
     color: #FFFFFF;
-    box-shadow: 0 3px 0 #117A37;
+    box-shadow: 0 3px 0 #075985;
 }
-.btn-sell-green:hover:not(:disabled) {
-    background: #138F41;
+.btn-give-teal:hover:not(:disabled) {
+    background: #0369A1;
 }
-.btn-sell-green:active:not(:disabled) {
-    box-shadow: 0 1px 0 #117A37;
-}
-
-.btn-squish-amber {
-    background: #FEF3C7;
-    color: #92400E;
-    border: 1.5px solid #F59E0B;
-    box-shadow: 0 2px 0 #D97706;
-}
-.btn-squish-amber:hover:not(:disabled) {
-    background: #FDE68A;
-}
-.btn-squish-amber:active:not(:disabled) {
-    box-shadow: 0 0 0 #D97706;
+.btn-give-teal:active:not(:disabled) {
+    box-shadow: 0 1px 0 #075985;
 }
 
-/* Physical Wooden Counter Surface */
-.wood-counter-lip {
-    background: linear-gradient(180deg, #8D5B34 0%, #6E4323 100%);
-    border-top: 2px solid #B68052;
-    border-bottom: 3px solid #4A2B13;
+.btn-squish-sky {
+    background: #EFF6FF;
+    color: #1D4ED8;
+    border: 1.5px solid #60A5FA;
+    box-shadow: 0 2px 0 #3B82F6;
+}
+.btn-squish-sky:hover:not(:disabled) {
+    background: #DBEAFE;
+}
+.btn-squish-sky:active:not(:disabled) {
+    box-shadow: 0 0 0 #3B82F6;
 }
 
-.wood-counter-surface {
-    background-color: #D7AF84;
+/* Royal Blue Boutique Counter Lip & Pastel Blue Display Table */
+.blue-counter-lip {
+    background: linear-gradient(180deg, #2563EB 0%, #1D4ED8 100%);
+    border-top: 2px solid #60A5FA;
+    border-bottom: 3px solid #1E3A8A;
+}
+
+.blue-counter-surface {
+    background-color: #DBEAFE;
     background-image:
         repeating-linear-gradient(
             0deg,
-            rgba(122, 74, 36, 0.05) 0px,
-            rgba(122, 74, 36, 0.05) 2px,
+            rgba(37, 99, 235, 0.04) 0px,
+            rgba(37, 99, 235, 0.04) 2px,
             transparent 2px,
-            transparent 18px
+            transparent 20px
         ),
-        linear-gradient(180deg, #CCA072 0%, #DFB98F 36%, #CFA477 100%);
+        linear-gradient(180deg, #BFDBFE 0%, #DBEAFE 38%, #EFF6FF 100%);
 }
 
-/* Physical Shelf Tray Card */
-.wooden-tray-slot {
-    background: #FFFDF9;
-    border: 2px solid #B98B5E;
-    box-shadow: 0 4px 0 #8F643B;
+/* Blue Boutique Display Slot Card */
+.blue-tray-slot {
+    background: #FFFFFF;
+    border: 2px solid #93C5FD;
+    box-shadow: 0 4px 0 #60A5FA;
 }
 
-/* Aluminium Glass Showcase Tray */
+/* Sapphire Glass Showcase Box */
 .glass-showcase-box {
-    background: linear-gradient(145deg, rgba(226, 246, 255, 0.9) 0%, rgba(245, 252, 255, 0.82) 55%, rgba(212, 239, 255, 0.92) 100%);
-    border: 2.5px solid #7CC4EE;
+    background: linear-gradient(145deg, rgba(224, 242, 254, 0.94) 0%, rgba(240, 249, 255, 0.9) 55%, rgba(186, 230, 253, 0.94) 100%);
+    border: 2.5px solid #38BDF8;
     box-shadow:
         inset 0 2px 10px rgba(255, 255, 255, 0.95),
-        0 4px 0 #4B93BF;
+        0 4px 0 #0284C7;
 }
 
 .glass-slot-card {
-    background: rgba(255, 255, 255, 0.92);
-    border: 2px solid #93D0F4;
-    box-shadow: 0 3px 0 #5EA8D6;
+    background: rgba(255, 255, 255, 0.96);
+    border: 2px solid #7DD3FC;
+    box-shadow: 0 3px 0 #38BDF8;
 }
 
-/* Subtle Customer Idle Breathing Animation */
+/* Customer Breathing */
 .customer-bob {
     animation: customerBreathe 2.8s ease-in-out infinite;
     transform-origin: bottom center;
 }
-
 @keyframes customerBreathe {
     0%, 100% { transform: translateY(0); }
     50% { transform: translateY(-3px); }
 }
 
-/* Speech Bubble Tail */
 .speech-card {
     position: relative;
-    background: #FFFDF9;
-    border: 2px solid #2B211B;
-    box-shadow: 0 4px 0 rgba(35, 22, 14, 0.28);
+    background: #FFFFFF;
+    border: 2px solid #1E3A8A;
+    box-shadow: 0 4px 0 rgba(30, 58, 138, 0.25);
 }
 
-/* Realistic In-Game Smartphone Frame (inspired by Orderan Malam) */
+/* In-Game Store App Frame */
 .phone-frame {
-    background: #F4F5F7;
+    background: #F1F5F9;
 }
 
 .phone-tab-btn {
     position: relative;
-    color: #6B7280;
+    color: #64748B;
     font-weight: 700;
     transition: color 140ms ease;
 }
 .phone-tab-btn.active {
-    color: #EE4D2D;
+    color: #2563EB;
 }
 .phone-tab-btn.active::after {
     content: '';
@@ -163,12 +161,11 @@ body {
     bottom: 0;
     height: 3px;
     border-radius: 3px 3px 0 0;
-    background: #EE4D2D;
+    background: #2563EB;
 }
 
-/* Fake Battery Icon inside Phone Status Bar */
 .batt-pill {
-    border: 1.4px solid #333;
+    border: 1.4px solid #334155;
     border-radius: 3px;
     padding: 0 3px;
     font-size: 9.5px;
@@ -183,11 +180,11 @@ body {
     top: 3px;
     width: 2px;
     height: 6px;
-    background: #333;
+    background: #334155;
     border-radius: 0 1px 1px 0;
 }
 
-/* ASMR Sound Equalizer */
+/* ASMR Equalizer */
 .asmr-waves {
     display: inline-flex;
     align-items: center;
@@ -198,7 +195,7 @@ body {
     width: 3px;
     height: 4px;
     border-radius: 9999px;
-    background: #EE4D2D;
+    background: #2563EB;
     transition: height 120ms ease;
 }
 .asmr-waves.is-active span {
@@ -214,7 +211,6 @@ body {
     to { height: 15px; opacity: 1; }
 }
 
-/* Floating Coin & Toast */
 .coin-float-pop {
     animation: coinFloatUp 1.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
@@ -233,7 +229,6 @@ body {
     to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-/* Clean Thin Scrollbars */
 .thin-scroll::-webkit-scrollbar {
     width: 5px;
     height: 5px;
@@ -242,11 +237,10 @@ body {
     background: transparent;
 }
 .thin-scroll::-webkit-scrollbar-thumb {
-    background: rgba(90, 62, 40, 0.28);
+    background: rgba(37, 99, 235, 0.28);
     border-radius: 9999px;
 }
 
-/* Safe area padding for mobile notches / home bars */
 .pb-safe {
     padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
 }

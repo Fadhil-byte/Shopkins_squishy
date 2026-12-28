@@ -172,6 +172,342 @@ export function drawBaseSquishyArtwork(ctx, squishy, { cx, cy, radius, squishInt
     ctx.lineCap = 'round';
 
     switch (squishy.shape) {
+        case 'spiderman': {
+            // Iconic Chibi Spider-Man Mask Squishy!
+            const grad = ctx.createRadialGradient(-r * 0.25, -r * 0.25, r * 0.1, 0, 0, r);
+            grad.addColorStop(0, '#FB7185');
+            grad.addColorStop(0.55, primary);
+            grad.addColorStop(1, '#9F1239');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.ellipse(0, r * 0.04, r * 0.86, r * 0.84, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Crisp Spider-Web radial lines & rings
+            ctx.save();
+            ctx.beginPath();
+            ctx.ellipse(0, r * 0.04, r * 0.84, r * 0.82, 0, 0, Math.PI * 2);
+            ctx.clip();
+            ctx.strokeStyle = 'rgba(15, 23, 42, 0.42)';
+            ctx.lineWidth = Math.max(1.5, r * 0.024);
+            for (let i = 0; i < 10; i++) {
+                const a = (i / 10) * Math.PI * 2;
+                ctx.beginPath();
+                ctx.moveTo(0, r * 0.02);
+                ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+                ctx.stroke();
+            }
+            [0.32, 0.58, 0.8].forEach((ring) => {
+                ctx.beginPath();
+                ctx.arc(0, r * 0.02, r * ring, 0, Math.PI * 2);
+                ctx.stroke();
+            });
+            ctx.restore();
+
+            // Big Expressive White Spider-Man Lenses (squint dynamically when squished!)
+            const squint = 1 - Math.min(0.55, squishIntensity * 0.6);
+            [-1, 1].forEach((dir) => {
+                ctx.save();
+                ctx.translate(dir * r * 0.34, r * 0.06);
+                ctx.rotate(dir * -0.28);
+                ctx.scale(1, squint);
+                ctx.fillStyle = secondary;
+                ctx.beginPath();
+                ctx.moveTo(-r * 0.28, 0);
+                ctx.quadraticCurveTo(0, -r * 0.32, r * 0.28, -r * 0.06);
+                ctx.quadraticCurveTo(0, r * 0.28, -r * 0.28, 0);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.fillStyle = accent;
+                ctx.beginPath();
+                ctx.moveTo(-r * 0.2, 0);
+                ctx.quadraticCurveTo(0, -r * 0.22, r * 0.2, -r * 0.04);
+                ctx.quadraticCurveTo(0, r * 0.19, -r * 0.2, 0);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+            });
+
+            drawGlossHighlight(ctx, -r * 0.34, -r * 0.46, r * 0.2, r * 0.08, -0.4);
+            break;
+        }
+
+        case 'ironman': {
+            // Chibi Iron Man Crimson & Gold Arc Helmet Squishy!
+            const grad = ctx.createLinearGradient(0, -r * 0.85, 0, r * 0.85);
+            grad.addColorStop(0, '#EF4444');
+            grad.addColorStop(1, '#991B1B');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.roundRect(-r * 0.82, -r * 0.82, r * 1.64, r * 1.66, r * 0.68);
+            ctx.fill();
+            ctx.stroke();
+
+            // Metallic Gold Faceplate Mask
+            const goldGrad = ctx.createLinearGradient(0, -r * 0.55, 0, r * 0.72);
+            goldGrad.addColorStop(0, '#FEF08A');
+            goldGrad.addColorStop(0.5, secondary);
+            goldGrad.addColorStop(1, '#D97706');
+            ctx.fillStyle = goldGrad;
+            ctx.beginPath();
+            ctx.moveTo(-r * 0.56, -r * 0.46);
+            ctx.lineTo(-r * 0.24, -r * 0.46);
+            ctx.lineTo(0, -r * 0.26);
+            ctx.lineTo(r * 0.24, -r * 0.46);
+            ctx.lineTo(r * 0.56, -r * 0.46);
+            ctx.lineTo(r * 0.64, r * 0.36);
+            ctx.lineTo(r * 0.34, r * 0.66);
+            ctx.lineTo(-r * 0.34, r * 0.66);
+            ctx.lineTo(-r * 0.64, r * 0.36);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Glowing Cyan Arc Eyes
+            const eyeH = Math.max(0.05, 0.13 * (1 - squishIntensity * 0.45));
+            ctx.fillStyle = accent;
+            [-1, 1].forEach((dir) => {
+                ctx.save();
+                ctx.translate(dir * r * 0.32, r * 0.02);
+                ctx.rotate(dir * 0.12);
+                ctx.beginPath();
+                ctx.roundRect(-r * 0.2, -r * eyeH * 0.5, r * 0.4, r * eyeH, r * 0.04);
+                ctx.fill();
+                ctx.stroke();
+                ctx.restore();
+            });
+
+            // Mouthplate slit
+            ctx.strokeStyle = outline;
+            ctx.beginPath();
+            ctx.moveTo(-r * 0.32, r * 0.42);
+            ctx.lineTo(-r * 0.18, r * 0.36);
+            ctx.lineTo(r * 0.18, r * 0.36);
+            ctx.lineTo(r * 0.32, r * 0.42);
+            ctx.stroke();
+
+            drawGlossHighlight(ctx, -r * 0.36, -r * 0.58, r * 0.2, r * 0.07, -0.35);
+            break;
+        }
+
+        case 'capshield': {
+            // Plump Captain America Vibranium Shield Squishy!
+            const rings = [
+                [0.9, primary],
+                [0.7, accent],
+                [0.52, primary],
+                [0.35, secondary],
+            ];
+            rings.forEach(([rad, col], idx) => {
+                ctx.fillStyle = col;
+                ctx.beginPath();
+                ctx.arc(0, 0, r * rad, 0, Math.PI * 2);
+                ctx.fill();
+                if (idx === 0 || idx === 3) ctx.stroke();
+            });
+
+            // Crisp 5-Point White Star in Center
+            ctx.fillStyle = '#FFFFFF';
+            ctx.beginPath();
+            for (let i = 0; i < 10; i++) {
+                const rad = i % 2 === 0 ? r * 0.31 : r * 0.13;
+                const ang = (i * Math.PI) / 5 - Math.PI / 2;
+                const px = Math.cos(ang) * rad;
+                const py = Math.sin(ang) * rad;
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.fill();
+
+            drawGlossHighlight(ctx, -r * 0.38, -r * 0.42, r * 0.24, r * 0.09, -0.45, 0.55);
+            break;
+        }
+
+        case 'hulk': {
+            // Chubby Hulk Gamma Puff!
+            const grad = ctx.createRadialGradient(-r * 0.25, -r * 0.25, r * 0.1, 0, 0, r);
+            grad.addColorStop(0, '#86EFAC');
+            grad.addColorStop(0.65, primary);
+            grad.addColorStop(1, '#15803D');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.roundRect(-r * 0.86, -r * 0.72, r * 1.72, r * 1.54, r * 0.55);
+            ctx.fill();
+            ctx.stroke();
+
+            // Spiky dark hair fringe
+            ctx.fillStyle = secondary;
+            ctx.beginPath();
+            ctx.moveTo(-r * 0.84, -r * 0.32);
+            ctx.quadraticCurveTo(-r * 0.82, -r * 0.82, 0, -r * 0.82);
+            ctx.quadraticCurveTo(r * 0.82, -r * 0.82, r * 0.84, -r * 0.32);
+            ctx.lineTo(r * 0.55, -r * 0.46);
+            ctx.lineTo(r * 0.28, -r * 0.28);
+            ctx.lineTo(0, -r * 0.48);
+            ctx.lineTo(-r * 0.28, -r * 0.28);
+            ctx.lineTo(-r * 0.55, -r * 0.46);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Purple pants band trim at bottom
+            ctx.fillStyle = accent;
+            ctx.beginPath();
+            ctx.roundRect(-r * 0.76, r * 0.52, r * 1.52, r * 0.28, r * 0.14);
+            ctx.fill();
+            ctx.stroke();
+
+            drawKawaiiFace(ctx, 0, r * 0.14, r / 96, squishIntensity, mode, cheek);
+            // Fierce-cute angled eyebrows
+            ctx.strokeStyle = secondary;
+            ctx.lineWidth = Math.max(3.2, r * 0.055);
+            ctx.beginPath();
+            ctx.moveTo(-r * 0.38, -r * 0.12);
+            ctx.lineTo(-r * 0.12, -r * 0.02);
+            ctx.moveTo(r * 0.38, -r * 0.12);
+            ctx.lineTo(r * 0.12, -r * 0.02);
+            ctx.stroke();
+            break;
+        }
+
+        case 'thor': {
+            // Plush Mjolnir Hammer Squishy!
+            // Leather handle
+            ctx.fillStyle = secondary;
+            ctx.beginPath();
+            ctx.roundRect(-r * 0.16, r * 0.1, r * 0.32, r * 0.78, r * 0.1);
+            ctx.fill();
+            ctx.stroke();
+
+            // Plump Silver Hammer Head
+            const grad = ctx.createLinearGradient(-r * 0.85, -r * 0.65, r * 0.85, r * 0.25);
+            grad.addColorStop(0, '#E2E8F0');
+            grad.addColorStop(0.55, primary);
+            grad.addColorStop(1, '#475569');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.roundRect(-r * 0.86, -r * 0.64, r * 1.72, r * 0.92, r * 0.24);
+            ctx.fill();
+            ctx.stroke();
+
+            // Electric Blue Lightning Bolt Emblem
+            ctx.fillStyle = accent;
+            ctx.beginPath();
+            ctx.moveTo(r * 0.08, -r * 0.5);
+            ctx.lineTo(-r * 0.18, -r * 0.16);
+            ctx.lineTo(r * 0.02, -r * 0.16);
+            ctx.lineTo(-r * 0.08, r * 0.14);
+            ctx.lineTo(r * 0.2, -r * 0.22);
+            ctx.lineTo(0, -r * 0.22);
+            ctx.closePath();
+            ctx.fill();
+
+            drawGlossHighlight(ctx, -r * 0.46, -r * 0.46, r * 0.24, r * 0.07, -0.15, 0.65);
+            break;
+        }
+
+        case 'panther': {
+            // Black Panther Wakanda Mask Squishy!
+            // Pointed Panther Ears
+            ctx.fillStyle = primary;
+            [[-1, -0.68], [1, 0.68]].forEach(([dir]) => {
+                ctx.beginPath();
+                ctx.moveTo(dir * r * 0.72, -r * 0.24);
+                ctx.lineTo(dir * r * 0.68, -r * 0.88);
+                ctx.lineTo(dir * r * 0.24, -r * 0.62);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+            });
+
+            // Sleek Dark Mask Head
+            const grad = ctx.createRadialGradient(-r * 0.25, -r * 0.25, r * 0.1, 0, 0, r);
+            grad.addColorStop(0, '#334155');
+            grad.addColorStop(1, '#0F172A');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.ellipse(0, r * 0.08, r * 0.86, r * 0.78, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Silver Vibranium Necklace Triangles & Kinetic Purple Trim
+            ctx.strokeStyle = accent;
+            ctx.lineWidth = Math.max(2.2, r * 0.035);
+            ctx.beginPath();
+            ctx.arc(0, r * 0.08, r * 0.72, Math.PI * 0.2, Math.PI * 0.8);
+            ctx.stroke();
+
+            ctx.fillStyle = secondary;
+            [-0.36, -0.18, 0, 0.18, 0.36].forEach((tx) => {
+                ctx.beginPath();
+                ctx.moveTo((tx - 0.07) * r, r * 0.56);
+                ctx.lineTo(tx * r, r * 0.72);
+                ctx.lineTo((tx + 0.07) * r, r * 0.56);
+                ctx.closePath();
+                ctx.fill();
+            });
+
+            // Sharp White Panther Eyes
+            ctx.fillStyle = '#FFFFFF';
+            [-1, 1].forEach((dir) => {
+                ctx.save();
+                ctx.translate(dir * r * 0.32, r * 0.04);
+                ctx.rotate(dir * 0.22);
+                ctx.beginPath();
+                ctx.ellipse(0, 0, r * 0.19, r * 0.09 * (1 - squishIntensity * 0.4), 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+            drawGlossHighlight(ctx, -r * 0.32, -r * 0.38, r * 0.2, r * 0.07, -0.35, 0.35);
+            break;
+        }
+
+        case 'gauntlet': {
+            // Golden Plush Avengers Infinity Glove with 6 Infinity Stones!
+            const grad = ctx.createLinearGradient(0, -r * 0.85, 0, r * 0.85);
+            grad.addColorStop(0, '#FDE047');
+            grad.addColorStop(0.55, primary);
+            grad.addColorStop(1, secondary);
+
+            // 4 Knuckle Fingers + Thumb
+            ctx.fillStyle = grad;
+            [[-0.52, -0.46], [-0.18, -0.62], [0.18, -0.62], [0.52, -0.46]].forEach(([fx, fy]) => {
+                ctx.beginPath();
+                ctx.arc(fx * r, fy * r, r * 0.23, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+            });
+
+            // Main Golden Gauntlet Palm/Cuff
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.roundRect(-r * 0.78, -r * 0.42, r * 1.56, r * 1.24, r * 0.38);
+            ctx.fill();
+            ctx.stroke();
+
+            // 6 Glowing Infinity Stones!
+            const stones = [
+                [-0.5, -0.26, '#A855F7', 0.1], // Power (Purple)
+                [-0.18, -0.34, '#3B82F6', 0.1], // Space (Blue)
+                [0.18, -0.34, '#EF4444', 0.1], // Reality (Red)
+                [0.5, -0.26, '#F97316', 0.1], // Soul (Orange)
+                [0.64, 0.08, '#22C55E', 0.1], // Time (Green thumb)
+                [0, 0.16, '#FDE047', 0.18], // Mind (Big Center Yellow Gem!)
+            ];
+            stones.forEach(([sx, sy, col, sr]) => {
+                ctx.fillStyle = col;
+                ctx.beginPath();
+                ctx.arc(sx * r, sy * r, sr * r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+            });
+            drawGlossHighlight(ctx, -r * 0.34, 0.05 * r, r * 0.18, r * 0.08, -0.35, 0.55);
+            break;
+        }
+
         case 'bun': {
             const grad = ctx.createRadialGradient(-r * 0.25, -r * 0.3, r * 0.1, 0, 0, r * 1.1);
             grad.addColorStop(0, '#FFF1D6');
@@ -2498,23 +2834,24 @@ export class SquishTestController {
 
         if (!this.squishy) return;
 
+        // Sleek Blue Boutique Studio Mat Backdrop!
         const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
-        bgGrad.addColorStop(0, '#FDF6EC');
-        bgGrad.addColorStop(0.68, '#F5E6D0');
-        bgGrad.addColorStop(0.69, '#D9B38C');
-        bgGrad.addColorStop(1, '#C49A6C');
+        bgGrad.addColorStop(0, '#F0F7FF');
+        bgGrad.addColorStop(0.68, '#DBEAFE');
+        bgGrad.addColorStop(0.69, '#93C5FD');
+        bgGrad.addColorStop(1, '#60A5FA');
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, w, h);
 
-        ctx.strokeStyle = '#A67B51';
+        ctx.strokeStyle = '#3B82F6';
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.moveTo(0, h * 0.69);
         ctx.lineTo(w, h * 0.69);
         ctx.stroke();
 
-        ctx.fillStyle = '#FFF9F0';
-        ctx.strokeStyle = '#E2C6A6';
+        ctx.fillStyle = '#FFFFFF';
+        ctx.strokeStyle = '#93C5FD';
         ctx.lineWidth = 3;
         ctx.beginPath();
         ctx.ellipse(w / 2, h * 0.79, w * 0.4, h * 0.12, 0, 0, Math.PI * 2);
