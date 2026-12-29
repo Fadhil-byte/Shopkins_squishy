@@ -1383,7 +1383,7 @@ export const SCENT_BAR_LEVELS = [
     { level: 3, name: 'Luxury Gift Box Bar', subtitle: '+28% sell price & +10 Bonus XP on every sale', saleBonus: 0.28, xpBonus: 10, cost: 880 },
 ];
 
-// EXACT 19 BUYER NAMES REQUESTED — NO "Kak/Mbak/Bang/Ci/Ko" PREFIXES!
+// EXACT 20 BUYER NAMES REQUESTED — NO "Kak/Mbak/Bang/Ci/Ko" PREFIXES!
 const CUSTOMER_PROFILES = [
     { name: 'Aura', hair: '#2B1E28', shirt: '#3B82F6', skin: '#FAD3B8', style: 'long' },
     { name: 'Ansa', hair: '#3B2838', shirt: '#60A5FA', skin: '#FFE0C9', style: 'bob' },
@@ -1404,6 +1404,7 @@ const CUSTOMER_PROFILES = [
     { name: 'Suci', hair: '#2B2129', shirt: '#38BDF8', skin: '#FAD8C0', style: 'bun' },
     { name: 'Onel', hair: '#26232E', shirt: '#0369A1', skin: '#E9B48F', style: 'curly' },
     { name: 'Jira', hair: '#4E2A3E', shirt: '#F43F5E', skin: '#FFE2CE', style: 'long' },
+    { name: 'Aay', hair: '#27232F', shirt: '#0EA5E9', skin: '#FAD6BA', style: 'short' },
 ];
 
 const CATEGORY_NAMES_ID = {
